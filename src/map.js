@@ -49,6 +49,23 @@ export class SantaMap {
         dashArray: '8 8',
         opacity: 0.85
       }).addTo(this.map);
+
+      (stops || []).forEach((stop) => {
+        window.L.circleMarker([stop.lat, stop.lng], {
+          radius: 4,
+          color: '#ffd97d',
+          fillColor: '#e53935',
+          fillOpacity: 0.9,
+          weight: 1.5
+        })
+          .bindTooltip(stop.city, {
+            permanent: true,
+            direction: 'top',
+            offset: [0, -4],
+            className: 'stop-label'
+          })
+          .addTo(this.map);
+      });
     } catch {
       this._initFallbackRadar(stops);
     }
@@ -120,6 +137,18 @@ export class SantaMap {
       ctx.stroke();
       ctx.setLineDash([]);
     }
+
+    (this._stops || []).forEach((stop) => {
+      const [px, py] = project(stop.lat, stop.lng);
+      ctx.fillStyle = '#ffd97d';
+      ctx.beginPath();
+      ctx.arc(px, py, 3, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+      ctx.font = '9px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(stop.city, px, py - 6);
+    });
 
     const [sx, sy] = project(lat, lng);
     ctx.fillStyle = 'rgba(255, 217, 125, 0.25)';

@@ -114,6 +114,29 @@ function updateTelemetry() {
   saveState(state);
 }
 
+function initRadioBanner() {
+  const radioEl = document.getElementById('radio-text');
+  if (!radioEl) return;
+  const lines = [
+    'Elf Barnaby: "Santa, Dasher is trying to race a 747 again!"',
+    'Santa: "Copy that, Barnaby! Tell him we only race shooting stars tonight. Ho ho!"',
+    'Elf Tinsel: "Workshop 4 reports a minor glitter-glue jam. Send backup marshmallows!"',
+    'Santa: "Rudolph’s nose is at 110% brightness — seagulls think it’s a lighthouse!"',
+    'Elf Pip: "Reminder: Do NOT eat the yellow snow-cones near Reindeer Barn 2."',
+    'Santa: "Just sampled a mince pie in sector 7. 10/10, flaky crust, zero crumbs left."',
+    'Elf Sprout: "Air-traffic radar shows 340% more cookies left out than last year!"',
+    'Santa: "Blitzen just sneezed and boosted us to Mach 4.5! Hang onto your hats, elves!"',
+    'Elf Cocoa: "Hot chocolate reserves holding steady at 400 gallons. Marshmallow level: critical."',
+    'Santa: "Checking the Nice List twice... yep, everyone here is looking sparkling!"'
+  ];
+  let idx = 0;
+  radioEl.textContent = lines[idx];
+  setInterval(() => {
+    idx = (idx + 1) % lines.length;
+    radioEl.textContent = lines[idx];
+  }, 8000);
+}
+
 function initSnow() {
   const canvas = document.getElementById('snow-canvas');
   if (!canvas || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -506,6 +529,7 @@ async function bootstrap() {
   setInterval(updateTelemetry, 1000);
 
   initSnow();
+  initRadioBanner();
   initLookup();
   initAdmin();
 
