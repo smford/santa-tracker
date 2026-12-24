@@ -214,12 +214,27 @@ function renderLookupMatch(profile) {
   if (profile.favouriteTrait) details.push(`🌟 Special Elf Trait: <strong>${profile.favouriteTrait}</strong>`);
   if (profile.customNote) details.push(`📝 Elf Note: <em>${profile.customNote}</em>`);
 
+  const niceScore = 94 + (profile.firstName.length % 6);
   resultEl.innerHTML = `
-    <div style="display:flex;align-items:center;gap:14px;margin-bottom:10px;">
+    <div style="display:flex;align-items:center;gap:14px;margin-bottom:12px;">
       <img src="./assets/illustrations/nice-seal.svg" alt="Certified Nice List Seal" width="64" height="64">
       <div>
         <span class="nice-badge">✅ Official Nice List Certified</span>
         <h3 style="margin:4px 0 0;">${profile.firstName} ${profile.lastInitial}. ${age !== null ? `(Age ${age})` : ''}</h3>
+      </div>
+    </div>
+    <div class="nice-meter-box">
+      <div class="nice-meter-header">
+        <span>😇 Naughty-or-Nice Barometer</span>
+        <strong>${niceScore}% Super Nice!</strong>
+      </div>
+      <div class="nice-meter-track">
+        <div class="nice-meter-marker" style="left: ${niceScore}%;">⭐</div>
+      </div>
+      <div class="nice-meter-labels">
+        <span>😈 Naughty</span>
+        <span>😏 Cheeky</span>
+        <span>😇 Nice!</span>
       </div>
     </div>
     <p><strong>City:</strong> ${profile.city} • <strong>Santa ETA:</strong> ${eta}</p>
@@ -271,8 +286,9 @@ function initLookup() {
     } else {
       playTone(280, 0.15, 'sine');
       resultEl.innerHTML = `
-        <h3>❄️ Still Checking the Workshop Scrolls!</h3>
-        <p>We couldn't find an exact match for <strong>${first} ${last}.</strong> in <strong>${city}</strong> yet. Ask a grown-up to verify your North Pole registration!</p>
+        <h3>🔒 North Pole Household Privacy</h3>
+        <p><strong>You only have access to family in your household!</strong></p>
+        <p class="muted">We couldn't find <strong>${first} ${last}.</strong> in <strong>${city}</strong> on this device's household Nice List.</p>
       `;
       resultEl.classList.remove('hidden');
     }

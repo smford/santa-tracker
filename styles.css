@@ -498,6 +498,51 @@ input:focus, select:focus {
   font-size: 0.85rem;
 }
 
+.nice-meter-box {
+  background: #ffffff;
+  border: 2px solid #cbd5e1;
+  border-radius: 18px;
+  padding: 12px 14px;
+  margin: 12px 0;
+}
+
+.nice-meter-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 800;
+  margin-bottom: 10px;
+}
+
+.nice-meter-header strong {
+  color: var(--green-dark);
+}
+
+.nice-meter-track {
+  position: relative;
+  height: 18px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #e53935 0%, #ffca28 50%, #00a86b 100%);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.18);
+}
+
+.nice-meter-marker {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 22px;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.35));
+}
+
+.nice-meter-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--ink-muted);
+  margin-top: 6px;
+}
+
 .arcade-selector {
   display: flex;
   gap: 10px;
