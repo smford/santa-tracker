@@ -13,16 +13,24 @@ export function initChimneyDrop({ canvasId, startBtnId, dropBtnId, bestElId, pla
   let sleigh = { x: 80, y: 58, vx: 3.2 };
   let parcels = [];
   let chimneys = [];
+  let particles = [];
+  let popups = [];
   let toast = '';
   let toastTimer = 0;
+
+  const stars = Array.from({ length: 28 }, () => ({
+    x: Math.random() * canvas.width,
+    y: Math.random() * 230,
+    r: 1 + Math.random() * 2
+  }));
 
   bestEl.textContent = String(getBestScore());
 
   function spawnChimneys() {
     chimneys = [
-      { x: 140, y: 310, w: 54, h: 90 },
-      { x: 340, y: 295, w: 54, h: 105 },
-      { x: 540, y: 315, w: 54, h: 85 }
+      { x: 130, y: 300, w: 58, h: 100, houseColor: '#1e40af' },
+      { x: 335, y: 285, w: 58, h: 115, houseColor: '#0f766e' },
+      { x: 540, y: 305, w: 58, h: 95, houseColor: '#7c2d12' }
     ];
   }
 
@@ -32,6 +40,8 @@ export function initChimneyDrop({ canvasId, startBtnId, dropBtnId, bestElId, pla
     wind = (Math.random() - 0.5) * 1.4;
     sleigh = { x: 60, y: 58, vx: 3.2 };
     parcels = [];
+    particles = [];
+    popups = [];
     toast = '';
     toastTimer = 0;
     spawnChimneys();
@@ -45,7 +55,9 @@ export function initChimneyDrop({ canvasId, startBtnId, dropBtnId, bestElId, pla
       y: sleigh.y + 18,
       vx: sleigh.vx * 0.35,
       vy: 1.5,
-      bonus: isBonus
+      bonus: isBonus,
+      color: isBonus ? '#ffca28' : '#e53935',
+      ribbon: isBonus ? '#e53935' : '#ffca28'
     });
     playTone(520, 0.08, 'triangle');
   }
@@ -79,6 +91,17 @@ export function initChimneyDrop({ canvasId, startBtnId, dropBtnId, bestElId, pla
             toast = `Combo x${combo}! +${pts}`;
             toastTimer = 45;
           }
+          popups.push({ x: c.x + c.w / 2, y: c.y - 14, text: `+${pts}`, life: 36 });
+          for (let k = 0; k < 12; k++) {
+            particles.push({
+              x: c.x + c.w / 2,
+              y: c.y,
+              vx: (Math.random() - 0.5) * 6,
+              vy: -1 - Math.random() * 4,
+              life: 26,
+              color: k % 2 === 0 ? '#ffca28' : '#00a86b'
+            });
+          }
           playTone(660 + combo * 30, 0.12, 'sine');
           if (score > getBestScore()) {
             onBestScore(score);
@@ -99,58 +122,110 @@ export function initChimneyDrop({ canvasId, startBtnId, dropBtnId, bestElId, pla
       }
     }
 
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const pt = particles[i];
+      pt.x += pt.vx;
+      pt.y += pt.vy;
+      pt.vy += 0.12;
+      pt.life--;
+      if (pt.life <= 0) particles.splice(i, 1);
+    }
+
+    for (let i = popups.length - 1; i >= 0; i--) {
+      popups[i].y -= 1.1;
+      popups[i].life--;
+      if (popups[i].life <= 0) popups.splice(i, 1);
+    }
+
     draw();
     rafId = requestAnimationFrame(step);
   }
 
   function draw() {
-    ctx.fillStyle = '#061021';
+    const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+    grad.addColorStop(0, '#0f3460');
+    grad.addColorStop(1, '#1e6091');
+    ctx.fillStyle = grad;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
+    // Moon & stars
+    ctx.fillStyle = '#fff59d';
+    ctx.beginPath();
+    ctx.arc(640, 56, 28, 0, Math.PI * 2);
+    ctx.fill();
+    for (const s of stars) {
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
     // Snow ground
-    ctx.fillStyle = '#e2e8f0';
-    ctx.fillRect(0, 370, canvas.width, 30);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 368, canvas.width, 32);
 
     // Cozy Houses & Chimneys
     for (const c of chimneys) {
-      // House body
-      ctx.fillStyle = '#1b3a6d';
-      ctx.fillRect(c.x - 18, c.y + 34, c.w + 36, c.h - 34);
-      // Warm yellow windows
-      ctx.fillStyle = '#ffd97d';
-      ctx.fillRect(c.x - 8, c.y + 48, 16, 18);
-      ctx.fillRect(c.x + c.w - 8, c.y + 48, 16, 18);
-      // Chimney
-      ctx.fillStyle = '#b91c1c';
-      ctx.fillRect(c.x, c.y, c.w, 36);
-      // Snow cap
-      ctx.fillStyle = '#f8fafc';
+      ctx.fillStyle = c.houseColor;
       ctx.beginPath();
-      ctx.roundRect(c.x - 5, c.y - 7, c.w + 10, 12, 6);
+      ctx.roundRect(c.x - 22, c.y + 34, c.w + 44, c.h - 34, 8);
+      ctx.fill();
+
+      // Warm glowing windows
+      ctx.fillStyle = '#ffca28';
+      ctx.beginPath();
+      ctx.roundRect(c.x - 10, c.y + 48, 18, 20, 4);
+      ctx.roundRect(c.x + c.w - 8, c.y + 48, 18, 20, 4);
+      ctx.fill();
+
+      // Brick chimney + snow cap
+      ctx.fillStyle = '#c62828';
+      ctx.fillRect(c.x, c.y, c.w, 36);
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.roundRect(c.x - 6, c.y - 8, c.w + 12, 13, 6);
       ctx.fill();
     }
 
     // Sleigh
-    ctx.font = '32px sans-serif';
+    ctx.font = '34px sans-serif';
     ctx.fillText('🛷', sleigh.x, sleigh.y);
 
-    // Parcels
+    // Wrapped Gift Boxes
     for (const p of parcels) {
-      ctx.font = p.bonus ? '24px sans-serif' : '20px sans-serif';
-      ctx.fillText(p.bonus ? '🌟' : '🎁', p.x - 10, p.y);
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.roundRect(p.x - 11, p.y - 11, 22, 22, 4);
+      ctx.fill();
+      ctx.fillStyle = p.ribbon;
+      ctx.fillRect(p.x - 2, p.y - 11, 4, 22);
+      ctx.fillRect(p.x - 11, p.y - 2, 22, 4);
+    }
+
+    // Particles & popups
+    for (const pt of particles) {
+      ctx.fillStyle = pt.color;
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    for (const pop of popups) {
+      ctx.fillStyle = '#ffca28';
+      ctx.font = 'bold 20px sans-serif';
+      ctx.fillText(pop.text, pop.x - 16, pop.y);
     }
 
     // HUD
-    ctx.fillStyle = '#ffd97d';
+    ctx.fillStyle = '#ffca28';
     ctx.font = 'bold 18px sans-serif';
     ctx.fillText(`Score: ${score}  |  Combo: x${combo}`, 16, 28);
-    ctx.fillStyle = '#9fb3d1';
-    ctx.font = '14px sans-serif';
+    ctx.fillStyle = '#e0f2fe';
+    ctx.font = 'bold 14px sans-serif';
     ctx.fillText(`Wind: ${wind > 0 ? '→' : '←'} ${Math.abs(wind).toFixed(1)}`, 16, 48);
 
     if (toastTimer > 0) {
       toastTimer--;
-      ctx.fillStyle = '#2a9d8f';
+      ctx.fillStyle = '#72efdd';
       ctx.font = 'bold 18px sans-serif';
       ctx.fillText(toast, canvas.width / 2 - 80, 32);
     }

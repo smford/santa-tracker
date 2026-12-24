@@ -54,6 +54,27 @@ body::after {
   z-index: 0;
 }
 
+.bg-flying-sleigh {
+  position: fixed;
+  top: 16%;
+  left: -260px;
+  width: 220px;
+  height: auto;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.72;
+  filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.25));
+  animation: santa-flyby 24s linear infinite;
+}
+
+@keyframes santa-flyby {
+  0% { transform: translateX(0) translateY(10px) rotate(-3deg); opacity: 0; }
+  8% { opacity: 0.8; }
+  50% { transform: translateX(calc(50vw + 130px)) translateY(-24px) rotate(2deg); }
+  92% { opacity: 0.8; }
+  100% { transform: translateX(calc(100vw + 320px)) translateY(6px) rotate(-2deg); opacity: 0; }
+}
+
 .app-header, .tab-bar, .app-main, .app-footer, .bedtime-banner, .radio-banner {
   position: relative;
   z-index: 1;
@@ -697,6 +718,6 @@ input:focus, select:focus {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  #snow-canvas { display: none; }
-  .radar-spinner { animation: none; }
+  #snow-canvas, .bg-flying-sleigh { display: none; }
+  .radar-spinner, .santa-pulse-ring { animation: none; }
 }

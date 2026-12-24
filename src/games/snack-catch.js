@@ -232,47 +232,77 @@ export function initSnackCatch({ canvasId, startBtnId, feedBtnId, hudId, bestElI
   }
 
   function draw() {
-    ctx.fillStyle = feverTimer > 0 ? '#192a56' : '#061021';
+    const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+    grad.addColorStop(0, feverTimer > 0 ? '#6a1b9a' : '#0f3460');
+    grad.addColorStop(1, feverTimer > 0 ? '#c2185b' : '#1e6091');
+    ctx.fillStyle = grad;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
     // Snowy ledge at top
-    ctx.fillStyle = '#e2e8f0';
-    ctx.fillRect(0, 102, canvas.width, 14);
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.roundRect(0, 100, canvas.width, 16, 6);
+    ctx.fill();
 
-    // Characters
+    // Characters with cute hats/antlers/scarves
     for (const c of charStates) {
       const cx = c.x + c.wiggle;
       ctx.fillStyle = c.bodyColor;
       ctx.beginPath();
       ctx.arc(cx, c.y, 24, 0, Math.PI * 2);
       ctx.fill();
-      ctx.strokeStyle = '#ffd97d';
+      ctx.strokeStyle = '#ffca28';
       ctx.lineWidth = 3;
       ctx.stroke();
 
+      if (c.name === 'Elf') {
+        ctx.fillStyle = '#e53935';
+        ctx.beginPath();
+        ctx.moveTo(cx - 18, c.y - 16);
+        ctx.lineTo(cx, c.y - 42);
+        ctx.lineTo(cx + 18, c.y - 16);
+        ctx.fill();
+      } else if (c.name === 'Reindeer') {
+        ctx.strokeStyle = '#ffca28';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(cx - 10, c.y - 22);
+        ctx.lineTo(cx - 18, c.y - 38);
+        ctx.moveTo(cx + 10, c.y - 22);
+        ctx.lineTo(cx + 18, c.y - 38);
+        ctx.stroke();
+      } else if (c.name === 'Snowman') {
+        ctx.fillStyle = '#ff9800';
+        ctx.beginPath();
+        ctx.moveTo(cx, c.y);
+        ctx.lineTo(cx + 12, c.y + 3);
+        ctx.lineTo(cx, c.y + 6);
+        ctx.fill();
+      }
+
       // Rosy cheeks & eyes
-      ctx.fillStyle = '#f28482';
+      ctx.fillStyle = '#ff8a80';
       ctx.beginPath();
       ctx.arc(cx - 10, c.y + 4, 4, 0, Math.PI * 2);
       ctx.arc(cx + 10, c.y + 4, 4, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.fillStyle = '#1d2d44';
+      ctx.fillStyle = '#1e293b';
       ctx.beginPath();
-      ctx.arc(cx - 7, c.y - 4, 2.5, 0, Math.PI * 2);
-      ctx.arc(cx + 7, c.y - 4, 2.5, 0, Math.PI * 2);
+      ctx.arc(cx - 7, c.y - 5, 2.8, 0, Math.PI * 2);
+      ctx.arc(cx + 7, c.y - 5, 2.8, 0, Math.PI * 2);
       ctx.fill();
 
       // Thought bubble if hungry
       if (c.hungry) {
         ctx.fillStyle = '#ffffff';
         ctx.beginPath();
-        ctx.arc(cx + 26, c.y - 30, 17, 0, Math.PI * 2);
+        ctx.arc(cx + 28, c.y - 30, 18, 0, Math.PI * 2);
         ctx.fill();
         ctx.font = '18px sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(c.snack, cx + 26, c.y - 29);
+        ctx.fillText(c.snack, cx + 28, c.y - 29);
       }
     }
 

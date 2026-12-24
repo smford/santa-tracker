@@ -1,4 +1,4 @@
-const COLORS = ['#e63946', '#ffd97d', '#2a9d8f'];
+const COLORS = ['#e53935', '#ffca28', '#00a86b'];
 
 export function initAirTraffic({ canvasId, startBtnId, hudId, bestElId, playTone, onBestScore, getBestScore }) {
   const canvas = document.getElementById(canvasId);
@@ -10,16 +10,18 @@ export function initAirTraffic({ canvasId, startBtnId, hudId, bestElId, playTone
   bestEl.textContent = String(getBestScore());
 
   const pads = [
-    { x: 640, y: 90, color: COLORS[0], r: 26 },
-    { x: 640, y: 210, color: COLORS[1], r: 26 },
-    { x: 640, y: 330, color: COLORS[2], r: 26 }
+    { x: 640, y: 90, color: COLORS[0], r: 28 },
+    { x: 640, y: 210, color: COLORS[1], r: 28 },
+    { x: 640, y: 330, color: COLORS[2], r: 28 }
   ];
 
   let sleighs = [];
+  let popups = [];
   let activeSleigh = null;
   let running = false;
   let landed = 0;
   let spawnTimer = 0;
+  let sweepAngle = 0;
   let rafId = null;
 
   function spawnSleigh() {
@@ -30,12 +32,13 @@ export function initAirTraffic({ canvasId, startBtnId, hudId, bestElId, playTone
       colorIdx,
       color: COLORS[colorIdx],
       path: [],
-      speed: 1.45
+      speed: 1.5
     });
   }
 
   function reset() {
     sleighs = [];
+    popups = [];
     activeSleigh = null;
     landed = 0;
     spawnTimer = 0;
@@ -55,7 +58,7 @@ export function initAirTraffic({ canvasId, startBtnId, hudId, bestElId, playTone
     if (!running) return;
     e.preventDefault();
     const pos = getPos(e);
-    activeSleigh = sleighs.find((s) => Math.hypot(s.x - pos.x, s.y - pos.y) < 32) || null;
+    activeSleigh = sleighs.find((s) => Math.hypot(s.x - pos.x, s.y - pos.y) < 34) || null;
     if (activeSleigh) {
       activeSleigh.path = [pos];
     }
@@ -77,6 +80,7 @@ export function initAirTraffic({ canvasId, startBtnId, hudId, bestElId, playTone
 
   function step() {
     if (!running) return;
+    sweepAngle = (sweepAngle + 0.025) % (Math.PI * 2);
     spawnTimer++;
     if (spawnTimer > 150 && sleighs.length < 5) {
       spawnSleigh();
@@ -104,6 +108,7 @@ export function initAirTraffic({ canvasId, startBtnId, hudId, bestElId, playTone
       if (Math.hypot(s.x - pad.x, s.y - pad.y) < pad.r) {
         landed++;
         hudEl.textContent = `Landed: ${landed}`;
+        popups.push({ x: pad.x - 24, y: pad.y - 26, text: '+1 Landed!', life: 36 });
         playTone(680, 0.1, 'sine');
         if (landed > getBestScore()) {
           onBestScore(landed);
@@ -118,7 +123,12 @@ export function initAirTraffic({ canvasId, startBtnId, hudId, bestElId, playTone
       }
     }
 
-    // Collision check
+    for (let i = popups.length - 1; i >= 0; i--) {
+      popups[i].y -= 1;
+      popups[i].life--;
+      if (popups[i].life <= 0) popups.splice(i, 1);
+    }
+
     for (let i = 0; i < sleighs.length; i++) {
       for (let j = i + 1; j < sleighs.length; j++) {
         if (Math.hypot(sleighs[i].x - sleighs[j].x, sleighs[i].y - sleighs[j].y) < 24) {
@@ -136,8 +146,28 @@ export function initAirTraffic({ canvasId, startBtnId, hudId, bestElId, playTone
   }
 
   function draw() {
-    ctx.fillStyle = '#061021';
+    const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+    grad.addColorStop(0, '#0f3460');
+    grad.addColorStop(1, '#155263');
+    ctx.fillStyle = grad;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    // Radar rings & sweep
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+    ctx.lineWidth = 1.5;
+    [90, 170, 250].forEach((r) => {
+      ctx.beginPath();
+      ctx.arc(canvas.width / 2, canvas.height / 2, r, 0, Math.PI * 2);
+      ctx.stroke();
+    });
+    ctx.strokeStyle = 'rgba(114, 239, 221, 0.25)';
+    ctx.beginPath();
+    ctx.moveTo(canvas.width / 2, canvas.height / 2);
+    ctx.lineTo(
+      canvas.width / 2 + Math.cos(sweepAngle) * 320,
+      canvas.height / 2 + Math.sin(sweepAngle) * 320
+    );
+    ctx.stroke();
 
     // Candy-cane / Glowing Pads
     for (const p of pads) {
@@ -161,8 +191,8 @@ export function initAirTraffic({ canvasId, startBtnId, hudId, bestElId, playTone
     for (const s of sleighs) {
       if (s.path.length > 1) {
         ctx.strokeStyle = s.color;
-        ctx.lineWidth = 2.5;
-        ctx.setLineDash([5, 5]);
+        ctx.lineWidth = 3;
+        ctx.setLineDash([6, 6]);
         ctx.beginPath();
         ctx.moveTo(s.x, s.y);
         s.path.forEach((pt) => ctx.lineTo(pt.x, pt.y));
@@ -172,12 +202,21 @@ export function initAirTraffic({ canvasId, startBtnId, hudId, bestElId, playTone
 
       ctx.fillStyle = s.color;
       ctx.beginPath();
-      ctx.arc(s.x, s.y, 14, 0, Math.PI * 2);
+      ctx.arc(s.x, s.y, 16, 0, Math.PI * 2);
       ctx.fill();
-      ctx.font = '18px sans-serif';
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.font = '19px sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText('🛷', s.x, s.y);
+    }
+
+    for (const pop of popups) {
+      ctx.fillStyle = '#ffca28';
+      ctx.font = 'bold 16px sans-serif';
+      ctx.fillText(pop.text, pop.x, pop.y);
     }
   }
 
