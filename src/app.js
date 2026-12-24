@@ -202,6 +202,13 @@ function calcAge(dobStr) {
   return age;
 }
 
+function getNicenessLabel(score) {
+  if (score >= 95) return `${score}% — Sparkling Nice! 🌟`;
+  if (score >= 80) return `${score}% — Mostly Nice (Pinch of Cheekiness!) 🍪`;
+  if (score >= 60) return `${score}% — Playfully Cheeky (Extra Cookies!) 😜`;
+  return `${score}% — Santa's Secret Rascal! 🎅`;
+}
+
 function renderLookupMatch(profile) {
   const resultEl = document.getElementById('lookup-result');
   const age = calcAge(profile.dob);
@@ -214,7 +221,10 @@ function renderLookupMatch(profile) {
   if (profile.favouriteTrait) details.push(`🌟 Special Elf Trait: <strong>${profile.favouriteTrait}</strong>`);
   if (profile.customNote) details.push(`📝 Elf Note: <em>${profile.customNote}</em>`);
 
-  const niceScore = 94 + (profile.firstName.length % 6);
+  const niceScore = typeof profile.niceness === 'number'
+    ? Math.max(0, Math.min(100, profile.niceness))
+    : 95;
+  const niceLabel = getNicenessLabel(niceScore);
   resultEl.innerHTML = `
     <div style="display:flex;align-items:center;gap:14px;margin-bottom:12px;">
       <img src="./assets/illustrations/nice-seal.svg" alt="Certified Nice List Seal" width="64" height="64">
@@ -226,7 +236,7 @@ function renderLookupMatch(profile) {
     <div class="nice-meter-box">
       <div class="nice-meter-header">
         <span>😇 Naughty-or-Nice Barometer</span>
-        <strong>${niceScore}% Super Nice!</strong>
+        <strong>${niceLabel}</strong>
       </div>
       <div class="nice-meter-track">
         <div class="nice-meter-marker" style="left: ${niceScore}%;">⭐</div>
@@ -428,6 +438,7 @@ function initAdmin() {
         document.getElementById('prof-musician').value = p.favouriteMusician || '';
         document.getElementById('prof-food').value = p.favouriteFood || p.favouriteSport || '';
         document.getElementById('prof-trait').value = p.favouriteTrait || '';
+        document.getElementById('prof-niceness').value = typeof p.niceness === 'number' ? p.niceness : 95;
         document.getElementById('prof-note').value = p.customNote || '';
       }
     } else if (delId) {
@@ -450,6 +461,7 @@ function initAdmin() {
       favouriteMusician: document.getElementById('prof-musician').value.trim(),
       favouriteFood: document.getElementById('prof-food').value.trim(),
       favouriteTrait: document.getElementById('prof-trait').value.trim(),
+      niceness: Math.max(0, Math.min(100, Number(document.getElementById('prof-niceness').value || 95))),
       customNote: document.getElementById('prof-note').value.trim()
     };
     const idx = state.profiles.findIndex((x) => x.id === id);
@@ -458,12 +470,14 @@ function initAdmin() {
     saveState(state);
     profForm.reset();
     document.getElementById('prof-id').value = '';
+    document.getElementById('prof-niceness').value = 95;
     renderAdminProfiles();
   });
 
   document.getElementById('btn-profile-clear').addEventListener('click', () => {
     profForm.reset();
     document.getElementById('prof-id').value = '';
+    document.getElementById('prof-niceness').value = 95;
   });
 
   // QR Code Export & Ingest
