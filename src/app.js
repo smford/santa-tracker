@@ -312,7 +312,6 @@ function initAdmin() {
   }
 
   bindSecretTrigger(document.getElementById('north-pole-emblem'));
-  bindSecretTrigger(document.getElementById('secret-footer'));
 
   closeBtn.addEventListener('click', () => modal.classList.add('hidden'));
 
@@ -473,7 +472,23 @@ function initAdmin() {
 
 async function bootstrap() {
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(() => {});
+    let refreshing = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (refreshing) return;
+      refreshing = true;
+      window.location.reload();
+    });
+
+    navigator.serviceWorker
+      .register('./sw.js', { updateViaCache: 'none' })
+      .then((reg) => {
+        reg.update().catch(() => {});
+        setInterval(() => reg.update().catch(() => {}), 60000);
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'visible') reg.update().catch(() => {});
+        });
+      })
+      .catch(() => {});
   }
 
   // Mute toggle
