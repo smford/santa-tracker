@@ -20,11 +20,29 @@
 html, body {
   margin: 0;
   padding: 0;
-  background: radial-gradient(circle at top, #13294f 0%, var(--bg-deep) 65%);
+  background:
+    radial-gradient(ellipse at 18% 12%, rgba(42, 157, 143, 0.28) 0%, transparent 45%),
+    radial-gradient(ellipse at 82% 8%, rgba(255, 217, 125, 0.16) 0%, transparent 40%),
+    linear-gradient(180deg, #071124 0%, #0b1d3d 48%, #0e2a47 100%);
+  background-attachment: fixed;
   color: var(--snow);
   font-family: 'Nunito', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   min-height: 100%;
   overflow-x: hidden;
+}
+
+body::after {
+  content: "";
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 78px;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.45;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 120' preserveAspectRatio='none'%3E%3Cpath d='M0,120 L0,85 L40,50 L75,85 L110,40 L150,85 L210,85 L230,55 L260,55 L280,85 L340,85 L370,35 L405,85 L460,85 L490,48 L525,85 L600,85 L630,60 L670,60 L695,85 L760,85 L795,38 L830,85 L900,85 L930,45 L965,85 L1040,85 L1070,52 L1110,85 L1150,42 L1200,85 L1200,120 Z' fill='%23050d1c'/%3E%3C/svg%3E");
+  background-size: 100% 100%;
 }
 
 h1, h2, h3, .tab-btn, .primary-btn, .accent-btn {
@@ -163,11 +181,13 @@ h1, h2, h3, .tab-btn, .primary-btn, .accent-btn {
 
 .map-shell {
   position: relative;
-  border-radius: var(--radius);
+  border-radius: 26px;
   overflow: hidden;
-  border: 1px solid var(--border);
+  border: 4px solid #d4a338;
   background: #061021;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  box-shadow:
+    0 14px 36px rgba(0, 0, 0, 0.55),
+    inset 0 0 0 3px rgba(255, 217, 125, 0.25);
 }
 
 .santa-map {
@@ -201,12 +221,13 @@ h1, h2, h3, .tab-btn, .primary-btn, .accent-btn {
 }
 
 .telemetry-card, .card, .dispatch-panel {
-  background: var(--bg-panel);
+  background: rgba(14, 30, 58, 0.78);
+  backdrop-filter: blur(12px);
   border: 2px solid var(--border);
-  border-top: 4px solid rgba(244, 247, 251, 0.55);
-  border-radius: var(--radius);
-  padding: 15px;
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.32);
+  border-top: 5px solid rgba(244, 247, 251, 0.72);
+  border-radius: 24px;
+  padding: 16px;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.36);
 }
 
 .telemetry-card .label {
@@ -288,13 +309,25 @@ input, select {
 }
 
 .primary-btn {
-  background: linear-gradient(135deg, var(--gold), var(--gold-strong));
-  color: #1c1300;
+  background: linear-gradient(180deg, #ffe599 0%, var(--gold-strong) 100%);
+  color: #2b1800;
+  box-shadow: 0 5px 0 #b37400, 0 8px 16px rgba(0, 0, 0, 0.3);
+}
+
+.primary-btn:active {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 #b37400;
 }
 
 .accent-btn {
-  background: linear-gradient(135deg, var(--berry), #b71c29);
+  background: linear-gradient(180deg, #ff5c69 0%, #c1121f 100%);
   color: #fff;
+  box-shadow: 0 5px 0 #7a0912, 0 8px 16px rgba(0, 0, 0, 0.3);
+}
+
+.accent-btn:active {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 #7a0912;
 }
 
 .secondary-btn {

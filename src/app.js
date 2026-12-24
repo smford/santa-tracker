@@ -122,23 +122,29 @@ function initSnow() {
   function resize() {
     canvas.width = window.innerWidth;
     canvas.height = window.innerHeight;
-    flakes = Array.from({ length: 55 }, () => ({
-      x: Math.random() * canvas.width,
-      y: Math.random() * canvas.height,
-      r: 1 + Math.random() * 2.5,
-      vy: 0.4 + Math.random() * 1.1
-    }));
+    flakes = Array.from({ length: 70 }, () => {
+      const depth = 0.5 + Math.random() * 1.2;
+      return {
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: (1.2 + Math.random() * 3.2) * depth,
+        vy: (0.35 + Math.random() * 0.9) * depth,
+        vx: (Math.random() - 0.5) * 0.35,
+        alpha: 0.3 + Math.random() * 0.55
+      };
+    });
   }
 
   function tick() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
     for (const f of flakes) {
       f.y += f.vy;
+      f.x += f.vx;
       if (f.y > canvas.height) {
-        f.y = -4;
+        f.y = -6;
         f.x = Math.random() * canvas.width;
       }
+      ctx.fillStyle = `rgba(255, 255, 255, ${f.alpha})`;
       ctx.beginPath();
       ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
       ctx.fill();
