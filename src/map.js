@@ -44,10 +44,10 @@ export class SantaMap {
 
       this.sleighMarker = window.L.marker([89.9, 0], { icon: sleighIcon }).addTo(this.map);
       this.trailLine = window.L.polyline([], {
-        color: '#ffd97d',
-        weight: 3,
+        color: '#e53935',
+        weight: 4,
         dashArray: '8 8',
-        opacity: 0.85
+        opacity: 0.9
       }).addTo(this.map);
 
       (stops || []).forEach((stop) => {
