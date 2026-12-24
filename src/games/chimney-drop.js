@@ -111,12 +111,23 @@ export function initChimneyDrop({ canvasId, startBtnId, dropBtnId, bestElId, pla
     ctx.fillStyle = '#e2e8f0';
     ctx.fillRect(0, 370, canvas.width, 30);
 
-    // Chimneys
+    // Cozy Houses & Chimneys
     for (const c of chimneys) {
-      ctx.fillStyle = '#7f1d1d';
-      ctx.fillRect(c.x, c.y, c.w, c.h);
+      // House body
+      ctx.fillStyle = '#1b3a6d';
+      ctx.fillRect(c.x - 18, c.y + 34, c.w + 36, c.h - 34);
+      // Warm yellow windows
+      ctx.fillStyle = '#ffd97d';
+      ctx.fillRect(c.x - 8, c.y + 48, 16, 18);
+      ctx.fillRect(c.x + c.w - 8, c.y + 48, 16, 18);
+      // Chimney
+      ctx.fillStyle = '#b91c1c';
+      ctx.fillRect(c.x, c.y, c.w, 36);
+      // Snow cap
       ctx.fillStyle = '#f8fafc';
-      ctx.fillRect(c.x - 4, c.y - 6, c.w + 8, 10);
+      ctx.beginPath();
+      ctx.roundRect(c.x - 5, c.y - 7, c.w + 10, 12, 6);
+      ctx.fill();
     }
 
     // Sleigh

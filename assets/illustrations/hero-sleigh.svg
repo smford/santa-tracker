@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 110">
+  <defs>
+    <radialGradient id="moonGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fff3b0" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#ffd97d" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <!-- Twinkling Stars -->
+  <g fill="#fff8dc">
+    <circle cx="28" cy="24" r="2.5"/>
+    <circle cx="95" cy="16" r="2"/>
+    <circle cx="195" cy="14" r="3"/>
+    <circle cx="290" cy="20" r="2.5"/>
+    <circle cx="335" cy="34" r="2"/>
+  </g>
+  <!-- Fluffy Clouds -->
+  <g fill="#1b3a6d" opacity="0.75">
+    <circle cx="65" cy="86" r="18"/><circle cx="88" cy="82" r="22"/><circle cx="112" cy="88" r="16"/>
+    <circle cx="245" cy="88" r="16"/><circle cx="268" cy="82" r="22"/><circle cx="292" cy="88" r="17"/>
+  </g>
+  <!-- Golden Moon -->
+  <circle cx="305" cy="42" r="34" fill="url(#moonGlow)"/>
+  <circle cx="305" cy="42" r="20" fill="#ffe599"/>
+  <!-- Reins -->
+  <path d="M126 62 Q178 68 232 52" fill="none" stroke="#ffd97d" stroke-width="2.5" stroke-dasharray="4 3"/>
+  <!-- Sleigh -->
+  <path d="M52 78 Q92 84 128 74 Q138 70 134 62" fill="none" stroke="#ffd97d" stroke-width="5" stroke-linecap="round"/>
+  <path d="M58 52 C58 42, 74 42, 86 50 C102 58, 120 56, 130 46 C138 40, 146 46, 144 58 C142 70, 124 76, 94 76 C68 76, 58 66, 58 52 Z" fill="#e63946" stroke="#ffd97d" stroke-width="3"/>
+  <!-- Cute Santa -->
+  <circle cx="112" cy="40" r="11" fill="#ffd9c0" stroke="#5c3a21" stroke-width="1.5"/>
+  <circle cx="107" cy="42" r="2" fill="#f28482"/><circle cx="117" cy="42" r="2" fill="#f28482"/>
+  <circle cx="109" cy="38" r="1.4" fill="#1d2d44"/><circle cx="115" cy="38" r="1.4" fill="#1d2d44"/>
+  <path d="M101 36 C103 24, 121 24, 123 36 Z" fill="#e63946"/>
+  <circle cx="125" cy="32" r="4" fill="#ffffff"/>
+  <path d="M102 44 C107 53, 117 53, 122 44" fill="#ffffff"/>
+  <!-- Cheerful Reindeer (Rudolph) -->
+  <ellipse cx="238" cy="58" rx="18" ry="11" fill="#a66a38" stroke="#5c3a21" stroke-width="2"/>
+  <circle cx="256" cy="46" r="10" fill="#a66a38" stroke="#5c3a21" stroke-width="2"/>
+  <!-- Antlers -->
+  <path d="M252 37 L248 26 M252 31 L245 30 M260 37 L264 26 M260 31 L267 30" stroke="#ffd97d" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- Rudolph's Glowing Red Nose -->
+  <circle cx="267" cy="46" r="4.5" fill="#ff2a3c"/>
+  <circle cx="267" cy="46" r="8" fill="#ff2a3c" opacity="0.35"/>
+  <circle cx="258" cy="43" r="1.6" fill="#1d2d44"/>
+</svg>

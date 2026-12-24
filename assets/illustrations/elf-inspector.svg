@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <circle cx="60" cy="60" r="54" fill="#132c52" stroke="#ffd97d" stroke-width="4"/>
+  <!-- Elf Hat -->
+  <path d="M32 48 C38 18, 82 18, 88 48 Z" fill="#2a9d8f" stroke="#1b4332" stroke-width="2.5"/>
+  <circle cx="60" cy="18" r="6" fill="#ffd97d"/>
+  <!-- Face -->
+  <circle cx="60" cy="64" r="24" fill="#ffd9c0" stroke="#5c3a21" stroke-width="2.5"/>
+  <!-- Rosy Cheeks & Eyes -->
+  <circle cx="48" cy="68" r="4" fill="#f28482" opacity="0.75"/>
+  <circle cx="72" cy="68" r="4" fill="#f28482" opacity="0.75"/>
+  <circle cx="51" cy="60" r="3" fill="#1d2d44"/>
+  <circle cx="69" cy="60" r="3" fill="#1d2d44"/>
+  <path d="M53 71 Q60 77 67 71" fill="none" stroke="#5c3a21" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- Magnifying Glass -->
+  <circle cx="88" cy="84" r="13" fill="#a8dadc" fill-opacity="0.45" stroke="#ffd97d" stroke-width="4"/>
+  <line x1="97" y1="93" x2="108" y2="104" stroke="#e63946" stroke-width="5" stroke-linecap="round"/>
+</svg>

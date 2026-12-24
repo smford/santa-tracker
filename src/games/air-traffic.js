@@ -139,15 +139,22 @@ export function initAirTraffic({ canvasId, startBtnId, hudId, bestElId, playTone
     ctx.fillStyle = '#061021';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-    // Pads
+    // Candy-cane / Glowing Pads
     for (const p of pads) {
       ctx.strokeStyle = p.color;
-      ctx.lineWidth = 4;
+      ctx.lineWidth = 5;
       ctx.beginPath();
       ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
       ctx.stroke();
-      ctx.fillStyle = p.color + '33';
+      ctx.fillStyle = p.color + '44';
       ctx.fill();
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([6, 6]);
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r - 7, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
     }
 
     // Sleighs & paths

@@ -173,8 +173,13 @@ function renderLookupMatch(profile) {
   if (profile.customNote) details.push(`📝 Elf Note: <em>${profile.customNote}</em>`);
 
   resultEl.innerHTML = `
-    <span class="nice-badge">✅ Official Nice List Certified</span>
-    <h3>${profile.firstName} ${profile.lastInitial}. ${age !== null ? `(Age ${age})` : ''}</h3>
+    <div style="display:flex;align-items:center;gap:14px;margin-bottom:10px;">
+      <img src="./assets/illustrations/nice-seal.svg" alt="Certified Nice List Seal" width="64" height="64">
+      <div>
+        <span class="nice-badge">✅ Official Nice List Certified</span>
+        <h3 style="margin:4px 0 0;">${profile.firstName} ${profile.lastInitial}. ${age !== null ? `(Age ${age})` : ''}</h3>
+      </div>
+    </div>
     <p><strong>City:</strong> ${profile.city} • <strong>Santa ETA:</strong> ${eta}</p>
     ${details.map((d) => `<p>${d}</p>`).join('')}
   `;

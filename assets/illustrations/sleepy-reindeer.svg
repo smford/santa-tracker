@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <circle cx="50" cy="50" r="44" fill="#1b3a6d" stroke="#ffd97d" stroke-width="3"/>
+  <!-- Antlers -->
+  <path d="M35 28 L26 14 M31 21 L22 21 M65 28 L74 14 M69 21 L78 21" stroke="#ffd97d" stroke-width="3.5" stroke-linecap="round"/>
+  <!-- Sleepy Reindeer Face -->
+  <circle cx="50" cy="54" r="24" fill="#a66a38" stroke="#5c3a21" stroke-width="2.5"/>
+  <!-- Closed Sleepy Eyes -->
+  <path d="M37 50 Q42 55 47 50" fill="none" stroke="#1d2d44" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M53 50 Q58 55 63 50" fill="none" stroke="#1d2d44" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- Glowing Nose -->
+  <circle cx="50" cy="60" r="5" fill="#e63946"/>
+  <!-- Zzz -->
+  <text x="72" y="34" fill="#ffd97d" font-size="14" font-weight="bold" font-family="sans-serif">Z</text>
+  <text x="80" y="24" fill="#ffd97d" font-size="10" font-weight="bold" font-family="sans-serif">z</text>
+</svg>

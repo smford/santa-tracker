@@ -11,6 +11,9 @@
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/svg+xml" href="./assets/icons/icon.svg">
   <link rel="apple-touch-icon" sizes="180x180" href="./assets/icons/icon-180.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
   <link rel="stylesheet" href="./styles.css">
 </head>
@@ -25,6 +28,7 @@
         <p class="subtitle" id="utc-clock">Connecting to Sleigh Telemetry…</p>
       </div>
     </div>
+    <img src="./assets/illustrations/hero-sleigh.svg" alt="Santa and Rudolph flying" class="hero-sleigh-img" width="180" height="55">
     <div class="header-actions">
       <button id="mute-toggle" class="icon-btn" type="button" aria-label="Toggle Sound" title="Toggle Sound">
         <span id="mute-icon">🔊</span>
@@ -34,7 +38,7 @@
   </header>
 
   <div id="bedtime-banner" class="bedtime-banner hidden" role="alert">
-    <span class="banner-star">✨</span>
+    <img src="./assets/illustrations/sleepy-reindeer.svg" alt="Sleepy Reindeer" width="44" height="44">
     <div>
       <strong>Santa is Approaching!</strong>
       <span id="bedtime-text">Time to get cosy in bed — Santa is less than 30 minutes away!</span>
@@ -116,6 +120,7 @@
         </form>
 
         <div id="lookup-scanning" class="scanning-box hidden" aria-live="polite">
+          <img src="./assets/illustrations/elf-inspector.svg" alt="Elf Inspector" class="elf-inspector-img" width="56" height="56">
           <div class="radar-spinner"></div>
           <p id="scan-status-text">Connecting to North Pole Satellite…</p>
         </div>

@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'santa-tracker-v2';
+const CACHE_VERSION = 'santa-tracker-v3';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -15,7 +15,11 @@ const STATIC_ASSETS = [
   './assets/icons/icon-180.png',
   './assets/icons/icon-192.png',
   './assets/icons/icon-512.png',
-  './assets/icons/icon-maskable-512.png'
+  './assets/icons/icon-maskable-512.png',
+  './assets/illustrations/hero-sleigh.svg',
+  './assets/illustrations/elf-inspector.svg',
+  './assets/illustrations/nice-seal.svg',
+  './assets/illustrations/sleepy-reindeer.svg'
 ];
 
 self.addEventListener('install', (event) => {
