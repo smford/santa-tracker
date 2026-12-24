@@ -466,6 +466,115 @@ function initAdmin() {
     document.getElementById('prof-id').value = '';
   });
 
+  // QR Code Export & Ingest
+  const qrPanel = document.getElementById('qr-panel');
+  const qrOutput = document.getElementById('qr-output');
+  const qrVideo = document.getElementById('qr-video');
+  const qrStatus = document.getElementById('qr-status');
+  let qrStream = null;
+  let qrScanRaf = null;
+
+  function stopQrScanner() {
+    if (qrScanRaf) {
+      cancelAnimationFrame(qrScanRaf);
+      qrScanRaf = null;
+    }
+    if (qrStream) {
+      qrStream.getTracks().forEach((t) => t.stop());
+      qrStream = null;
+    }
+    qrVideo.srcObject = null;
+    qrVideo.classList.add('hidden');
+  }
+
+  closeBtn.addEventListener('click', stopQrScanner);
+  document.getElementById('btn-qr-close').addEventListener('click', () => {
+    stopQrScanner();
+    qrPanel.classList.add('hidden');
+  });
+
+  document.getElementById('btn-qr-show').addEventListener('click', () => {
+    stopQrScanner();
+    qrPanel.classList.remove('hidden');
+    qrOutput.classList.remove('hidden');
+
+    const payload = JSON.stringify({
+      pinHash: state.pinHash,
+      profiles: state.profiles
+    });
+
+    if (typeof window.qrcode === 'function') {
+      try {
+        const qr = window.qrcode(0, 'L');
+        qr.addData(payload);
+        qr.make();
+        qrOutput.innerHTML = qr.createSvgTag({ cellSize: 5, margin: 2 });
+        qrStatus.textContent = `Scan this QR on another tablet to copy ${state.profiles.length} child profile(s) and your PIN.`;
+        return;
+      } catch {
+        // Fall through if payload exceeds QR capacity
+      }
+    }
+    qrOutput.innerHTML = '';
+    qrStatus.textContent = 'QR library unavailable or data too large — use Export JSON instead.';
+  });
+
+  document.getElementById('btn-qr-scan').addEventListener('click', async () => {
+    stopQrScanner();
+    qrPanel.classList.remove('hidden');
+    qrOutput.classList.add('hidden');
+
+    if (!navigator.mediaDevices?.getUserMedia) {
+      qrStatus.textContent = 'Camera access requires HTTPS or a supported browser. Use Import JSON instead.';
+      return;
+    }
+
+    try {
+      qrStream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: 'environment' }
+      });
+      qrVideo.srcObject = qrStream;
+      await qrVideo.play();
+      qrVideo.classList.remove('hidden');
+      qrStatus.textContent = 'Point camera at the Santa Tracker Setup QR code…';
+
+      const scanCanvas = document.createElement('canvas');
+      const scanCtx = scanCanvas.getContext('2d', { willReadFrequently: true });
+
+      const tickScan = () => {
+        if (!qrStream) return;
+        if (qrVideo.readyState === qrVideo.HAVE_ENOUGH_DATA && typeof window.jsQR === 'function') {
+          scanCanvas.width = qrVideo.videoWidth;
+          scanCanvas.height = qrVideo.videoHeight;
+          scanCtx.drawImage(qrVideo, 0, 0, scanCanvas.width, scanCanvas.height);
+          const imgData = scanCtx.getImageData(0, 0, scanCanvas.width, scanCanvas.height);
+          const code = window.jsQR(imgData.data, imgData.width, imgData.height);
+          if (code && code.data) {
+            try {
+              const parsed = JSON.parse(code.data);
+              if (Array.isArray(parsed.profiles)) {
+                state.profiles = parsed.profiles;
+                if (parsed.pinHash) state.pinHash = parsed.pinHash;
+                saveState(state);
+                renderAdminProfiles();
+                updateTelemetry();
+                stopQrScanner();
+                qrStatus.textContent = `✅ Imported ${state.profiles.length} child profile(s) from QR code!`;
+                return;
+              }
+            } catch {
+              // Not a valid Santa Tracker QR yet; keep scanning
+            }
+          }
+        }
+        qrScanRaf = requestAnimationFrame(tickScan);
+      };
+      qrScanRaf = requestAnimationFrame(tickScan);
+    } catch {
+      qrStatus.textContent = 'Camera permission denied or unavailable. Use Import JSON instead.';
+    }
+  });
+
   // Export / Import / Reset
   document.getElementById('btn-export-json').addEventListener('click', () => {
     const blob = new Blob([exportStateJson(state)], { type: 'application/json' });

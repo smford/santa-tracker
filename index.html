@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
-  <link rel="stylesheet" href="./styles.css?v=21">
+  <link rel="stylesheet" href="./styles.css?v=22">
 </head>
 <body>
   <canvas id="snow-canvas" aria-hidden="true"></canvas>
@@ -271,6 +271,8 @@
         <section class="admin-section">
           <h3>💾 Backup, Restore &amp; Reset</h3>
           <div class="row-wrap">
+            <button id="btn-qr-show" class="primary-btn" type="button">📱 Show Setup QR Code</button>
+            <button id="btn-qr-scan" class="accent-btn" type="button">📷 Scan Setup QR</button>
             <button id="btn-export-json" class="secondary-btn" type="button">Export JSON</button>
             <label class="secondary-btn file-label">
               Import JSON
@@ -278,12 +280,20 @@
             </label>
             <button id="btn-reset-app" class="danger-btn" type="button">Reset App State</button>
           </div>
+          <div id="qr-panel" class="qr-panel hidden">
+            <div id="qr-output" class="qr-output hidden"></div>
+            <video id="qr-video" class="qr-video hidden" playsinline muted></video>
+            <p id="qr-status" class="muted"></p>
+            <button id="btn-qr-close" class="secondary-btn" type="button">Close QR</button>
+          </div>
         </section>
       </div>
     </div>
   </div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-  <script type="module" src="./src/app.js?v=21"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js" crossorigin=""></script>
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js" crossorigin=""></script>
+  <script type="module" src="./src/app.js?v=22"></script>
 </body>
 </html>

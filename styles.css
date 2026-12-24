@@ -750,6 +750,30 @@ input:focus, select:focus {
   border-radius: 14px;
 }
 
+.qr-panel {
+  margin-top: 14px;
+  padding: 16px;
+  border-radius: 18px;
+  background: var(--card-soft);
+  text-align: center;
+}
+
+.qr-output img, .qr-output svg {
+  max-width: 260px;
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+  background: #ffffff;
+  padding: 10px;
+}
+
+.qr-video {
+  width: 100%;
+  max-width: 320px;
+  border-radius: 14px;
+  border: 3px solid var(--blue);
+}
+
 .hidden {
   display: none !important;
 }
