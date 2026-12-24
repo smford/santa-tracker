@@ -17,7 +17,8 @@ const DEFAULT_STATE = {
   scores: {
     chimneyDrop: 0,
     signalDecoder: 0,
-    airTraffic: 0
+    airTraffic: 0,
+    snackCatch: 0
   },
   muted: false
 };

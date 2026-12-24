@@ -10,6 +10,7 @@ import { SantaMap, computeSantaState } from './map.js';
 import { initChimneyDrop } from './games/chimney-drop.js';
 import { initSignalDecoder } from './games/signal-decoder.js';
 import { initAirTraffic } from './games/air-traffic.js';
+import { initSnackCatch } from './games/snack-catch.js';
 
 let state = loadState();
 let routeData = { stops: [] };
@@ -537,6 +538,18 @@ async function bootstrap() {
     playTone,
     getBestScore: () => state.scores.airTraffic,
     onBestScore: (s) => { state.scores.airTraffic = s; saveState(state); }
+  });
+
+  initSnackCatch({
+    canvasId: 'canvas-snack',
+    startBtnId: 'btn-snack-start',
+    feedBtnId: 'btn-snack-feed',
+    hudId: 'snack-hud',
+    bestElId: 'score-snack-best',
+    playTone,
+    getBestScore: () => state.scores.snackCatch || 0,
+    onBestScore: (s) => { state.scores.snackCatch = s; saveState(state); },
+    getChildName: () => matchedProfile?.firstName || state.profiles[0]?.firstName || ''
   });
 }
 

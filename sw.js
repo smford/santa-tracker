@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'santa-tracker-v5';
+const CACHE_VERSION = 'santa-tracker-v6';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -10,6 +10,7 @@ const STATIC_ASSETS = [
   './src/games/chimney-drop.js',
   './src/games/signal-decoder.js',
   './src/games/air-traffic.js',
+  './src/games/snack-catch.js',
   './src/data/route.json',
   './assets/icons/icon.svg',
   './assets/icons/icon-180.png',

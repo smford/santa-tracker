@@ -135,6 +135,7 @@
         <button class="arcade-tab active" data-game="chimney">🎁 Chimney Drop</button>
         <button class="arcade-tab" data-game="decoder">📡 Signal Decoder</button>
         <button class="arcade-tab" data-game="atc">✈️ Elf Air-Traffic</button>
+        <button class="arcade-tab" data-game="snack">🍬 Snack &amp; Catch</button>
       </div>
 
       <div id="game-chimney" class="game-container active">
@@ -184,6 +185,22 @@
         <div class="game-controls">
           <button id="btn-atc-start" class="primary-btn" type="button">Start Shift</button>
           <span class="muted" id="atc-hud">Landed: 0</span>
+        </div>
+      </div>
+
+      <div id="game-snack" class="game-container">
+        <div class="game-header">
+          <div>
+            <h3>🍬 North Pole Snack &amp; Catch</h3>
+            <p class="muted">Tap hungry characters to feed them snacks, then drag your Sweet Bag to catch the treats!</p>
+          </div>
+          <div class="score-pill">Best: <strong id="score-snack-best">0</strong></div>
+        </div>
+        <canvas id="canvas-snack" width="720" height="400" class="game-canvas atc-canvas"></canvas>
+        <div class="game-controls">
+          <button id="btn-snack-start" class="primary-btn" type="button">Start 45s Rush</button>
+          <button id="btn-snack-feed" class="accent-btn" type="button">Feed All Hungry!</button>
+          <span class="muted" id="snack-hud">Time: 45s | Score: 0</span>
         </div>
       </div>
     </section>
