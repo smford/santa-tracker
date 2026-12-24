@@ -1,0 +1,33 @@
+{
+  "seasonYear": 2026,
+  "stops": [
+    { "id": "north-pole-launch", "city": "North Pole", "country": "Arctic Circle", "lat": 89.9, "lng": 0.0, "utcTime": "2026-12-24T09:30:00Z", "presents": 0, "dispatch": "Sleigh systems nominal. Nine reindeer harnessed. Launch cleared from North Pole Runway 1!" },
+    { "id": "kiritimati", "city": "Kiritimati", "country": "Kiribati", "lat": 1.8721, "lng": -157.4278, "utcTime": "2026-12-24T10:00:00Z", "presents": 18500, "dispatch": "First deliveries of Christmas Eve completed over the Pacific!" },
+    { "id": "auckland", "city": "Auckland", "country": "New Zealand", "lat": -36.8485, "lng": 174.7633, "utcTime": "2026-12-24T11:00:00Z", "presents": 4200000, "dispatch": "Cruising past Sky Tower; mince pies spotted on dozens of verandahs." },
+    { "id": "sydney", "city": "Sydney", "country": "Australia", "lat": -33.8688, "lng": 151.2093, "utcTime": "2026-12-24T13:00:00Z", "presents": 38500000, "dispatch": "Sweeping over Sydney Harbour Bridge. Reindeer enjoying the warm coastal breeze." },
+    { "id": "tokyo", "city": "Tokyo", "country": "Japan", "lat": 35.6762, "lng": 139.6503, "utcTime": "2026-12-24T15:00:00Z", "presents": 195000000, "dispatch": "High-speed rooftop run across Tokyo Bay. Rudolph's nose cutting through city lights." },
+    { "id": "seoul", "city": "Seoul", "country": "South Korea", "lat": 37.5665, "lng": 126.9780, "utcTime": "2026-12-24T15:30:00Z", "presents": 268000000, "dispatch": "Delivering across the Han River. Elf telemetry reports 100% chimney accuracy." },
+    { "id": "beijing", "city": "Beijing", "country": "China", "lat": 39.9042, "lng": 116.4074, "utcTime": "2026-12-24T16:00:00Z", "presents": 520000000, "dispatch": "Gliding silently at 32,000 ft over northern plains." },
+    { "id": "singapore", "city": "Singapore", "country": "Singapore", "lat": 1.3521, "lng": 103.8198, "utcTime": "2026-12-24T16:45:00Z", "presents": 640000000, "dispatch": "Tropical rain shower cleared just in time for Marina Bay approach." },
+    { "id": "mumbai", "city": "Mumbai", "country": "India", "lat": 19.0760, "lng": 72.8777, "utcTime": "2026-12-24T18:30:00Z", "presents": 1120000000, "dispatch": "Over the Arabian Sea coast. Magic stardust reserves replenished." },
+    { "id": "dubai", "city": "Dubai", "country": "UAE", "lat": 25.2048, "lng": 55.2708, "utcTime": "2026-12-24T20:00:00Z", "presents": 1340000000, "dispatch": "Banking gracefully around the Burj Khalifa spire." },
+    { "id": "moscow", "city": "Moscow", "country": "Russia", "lat": 55.7558, "lng": 37.6173, "utcTime": "2026-12-24T21:00:00Z", "presents": 1610000000, "dispatch": "Crisp snow flurries welcome the sleigh over Red Square." },
+    { "id": "cairo", "city": "Cairo", "country": "Egypt", "lat": 30.0444, "lng": 31.2357, "utcTime": "2026-12-24T22:00:00Z", "presents": 1820000000, "dispatch": "Moonlit flight past the Great Pyramids of Giza." },
+    { "id": "athens", "city": "Athens", "country": "Greece", "lat": 37.9838, "lng": 23.7275, "utcTime": "2026-12-24T22:30:00Z", "presents": 1950000000, "dispatch": "Mediterranean tailwinds boosting sleigh speed!" },
+    { "id": "berlin", "city": "Berlin", "country": "Germany", "lat": 52.5200, "lng": 13.4050, "utcTime": "2026-12-24T23:00:00Z", "presents": 2180000000, "dispatch": "Central Europe run underway. Lebkuchen crumbs detected." },
+    { "id": "paris", "city": "Paris", "country": "France", "lat": 48.8566, "lng": 2.3522, "utcTime": "2026-12-24T23:30:00Z", "presents": 2390000000, "dispatch": "Sleigh bells echoing softly near the Eiffel Tower." },
+    { "id": "london", "city": "London", "country": "United Kingdom", "lat": 51.5074, "lng": -0.1278, "utcTime": "2026-12-25T00:00:00Z", "presents": 2650000000, "dispatch": "Midnight chime at Big Ben! Mince pies and carrots enjoyed across the UK." },
+    { "id": "reykjavik", "city": "Reykjavik", "country": "Iceland", "lat": 64.1466, "lng": -21.9426, "utcTime": "2026-12-25T01:00:00Z", "presents": 2720000000, "dispatch": "Dancing through the Aurora Borealis before crossing the Atlantic." },
+    { "id": "rio", "city": "Rio de Janeiro", "country": "Brazil", "lat": -22.9068, "lng": -43.1729, "utcTime": "2026-12-25T03:00:00Z", "presents": 3180000000, "dispatch": "South American coast illuminated! Smooth sailing over Sugarloaf Mountain." },
+    { "id": "buenos-aires", "city": "Buenos Aires", "country": "Argentina", "lat": -34.6037, "lng": -58.3816, "utcTime": "2026-12-25T03:30:00Z", "presents": 3340000000, "dispatch": "Southern hemisphere deliveries humming along." },
+    { "id": "new-york", "city": "New York", "country": "USA", "lat": 40.7128, "lng": -74.0060, "utcTime": "2026-12-25T05:00:00Z", "presents": 3890000000, "dispatch": "East Coast express! Passing the Empire State Building." },
+    { "id": "toronto", "city": "Toronto", "country": "Canada", "lat": 43.6532, "lng": -79.3832, "utcTime": "2026-12-25T05:30:00Z", "presents": 4010000000, "dispatch": "Snowy rooftops across Ontario; hot cocoa thermos still steaming." },
+    { "id": "chicago", "city": "Chicago", "country": "USA", "lat": 41.8781, "lng": -87.6298, "utcTime": "2026-12-25T06:00:00Z", "presents": 4240000000, "dispatch": "Midwest radar clear. Lake Michigan glistening below." },
+    { "id": "mexico-city", "city": "Mexico City", "country": "Mexico", "lat": 19.4326, "lng": -99.1332, "utcTime": "2026-12-25T06:30:00Z", "presents": 4480000000, "dispatch": "High-altitude approach completed with pinpoint precision." },
+    { "id": "denver", "city": "Denver", "country": "USA", "lat": 39.7392, "lng": -104.9903, "utcTime": "2026-12-25T07:00:00Z", "presents": 4620000000, "dispatch": "Clearing the Rocky Mountains at Mach 4.2." },
+    { "id": "los-angeles", "city": "Los Angeles", "country": "USA", "lat": 34.0522, "lng": -118.2437, "utcTime": "2026-12-25T08:00:00Z", "presents": 4950000000, "dispatch": "West Coast deliveries wrapping up under starry skies." },
+    { "id": "anchorage", "city": "Anchorage", "country": "USA", "lat": 61.2181, "lng": -149.9003, "utcTime": "2026-12-25T09:00:00Z", "presents": 5080000000, "dispatch": "Alaskan glaciers glowing beneath the sleigh." },
+    { "id": "honolulu", "city": "Honolulu", "country": "USA", "lat": 21.3069, "lng": -157.8583, "utcTime": "2026-12-25T10:00:00Z", "presents": 5210000000, "dispatch": "Final island stops in the Pacific! Aloha!" },
+    { "id": "north-pole-return", "city": "North Pole", "country": "Arctic Circle", "lat": 89.9, "lng": 0.0, "utcTime": "2026-12-25T11:30:00Z", "presents": 5250000000, "dispatch": "Touchdown at North Pole Command! Mission accomplished — Merry Christmas!" }
+  ]
+}

@@ -1,0 +1,532 @@
+import {
+  loadState,
+  saveState,
+  resetState,
+  sha256,
+  exportStateJson,
+  importStateJson
+} from './storage.js';
+import { SantaMap, computeSantaState } from './map.js';
+import { initChimneyDrop } from './games/chimney-drop.js';
+import { initSignalDecoder } from './games/signal-decoder.js';
+import { initAirTraffic } from './games/air-traffic.js';
+
+let state = loadState();
+let routeData = { stops: [] };
+let santaMap = null;
+let matchedProfile = null;
+let audioCtx = null;
+
+function unlockAudio() {
+  if (!audioCtx) {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (Ctx) audioCtx = new Ctx();
+  }
+  if (audioCtx && audioCtx.state === 'suspended') {
+    audioCtx.resume().catch(() => {});
+  }
+}
+
+function playTone(freq = 440, duration = 0.12, type = 'sine') {
+  if (state.muted) return;
+  unlockAudio();
+  if (!audioCtx) return;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = type;
+  osc.frequency.value = freq;
+  gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.start();
+  osc.stop(audioCtx.currentTime + duration);
+}
+
+function getEffectiveNowMs() {
+  if (state.timeOverride.mode === 'simulated' && state.timeOverride.simulatedIso) {
+    const parsed = Date.parse(state.timeOverride.simulatedIso);
+    if (!Number.isNaN(parsed)) return parsed;
+  }
+  if (state.timeOverride.mode === 'approaching') {
+    const targetCity = matchedProfile?.city || state.profiles[0]?.city || 'London';
+    const stop = routeData.stops.find((s) => s.city.toLowerCase() === targetCity.toLowerCase());
+    if (stop) return Date.parse(stop.utcTime) - 15 * 60 * 1000;
+  }
+  return Date.now();
+}
+
+function formatEta(targetCity, nowMs) {
+  if (!targetCity) return 'Check Nice List';
+  const stop = routeData.stops.find((s) => s.city.toLowerCase() === targetCity.toLowerCase());
+  if (!stop) return 'On Santa’s Radar';
+  const diffMin = Math.round((Date.parse(stop.utcTime) - nowMs) / 60000);
+  if (diffMin <= 0) return 'Visited! 🎁';
+  if (diffMin < 60) return `${diffMin} min`;
+  const hrs = Math.floor(diffMin / 60);
+  const mins = diffMin % 60;
+  return `${hrs}h ${mins}m`;
+}
+
+function updateTelemetry() {
+  const nowMs = getEffectiveNowMs();
+  const utcStr = new Date(nowMs).toUTCString().replace('GMT', 'UTC');
+  document.getElementById('utc-clock').textContent = utcStr;
+
+  const info = computeSantaState(routeData, nowMs, state.routeProgress);
+  santaMap.update(info.lat, info.lng, info.trailCoords);
+
+  document.getElementById('tel-location').textContent = `${info.currentStop.city}, ${info.currentStop.country}`;
+  document.getElementById('tel-next').textContent = `${info.nextStop.city}, ${info.nextStop.country}`;
+  document.getElementById('tel-presents').textContent = info.presentsDelivered.toLocaleString();
+
+  const activeCity = matchedProfile?.city || state.profiles[0]?.city;
+  const etaText = formatEta(activeCity, nowMs);
+  document.getElementById('tel-eta').textContent = etaText;
+
+  // Bedtime mode check (< 30 mins)
+  const banner = document.getElementById('bedtime-banner');
+  const stop = activeCity
+    ? routeData.stops.find((s) => s.city.toLowerCase() === activeCity.toLowerCase())
+    : null;
+  const diffMin = stop ? Math.round((Date.parse(stop.utcTime) - nowMs) / 60000) : 999;
+  if (state.timeOverride.mode === 'approaching' || (diffMin > 0 && diffMin <= 30)) {
+    banner.classList.remove('hidden');
+  } else {
+    banner.classList.add('hidden');
+  }
+
+  // Dispatch log (last 4 visited stops)
+  const logEl = document.getElementById('dispatch-log');
+  const recent = info.visitedStops.slice(-4).reverse();
+  logEl.innerHTML = recent
+    .map((s) => `<li><strong>${s.city}:</strong> ${s.dispatch}</li>`)
+    .join('');
+
+  state.routeProgress = {
+    lastTimestamp: nowMs,
+    presentsDelivered: info.presentsDelivered,
+    visitedStopIds: info.visitedStops.map((s) => s.id),
+    lastLat: info.lat,
+    lastLng: info.lng
+  };
+  saveState(state);
+}
+
+function initSnow() {
+  const canvas = document.getElementById('snow-canvas');
+  if (!canvas || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const ctx = canvas.getContext('2d');
+  let flakes = [];
+
+  function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    flakes = Array.from({ length: 55 }, () => ({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      r: 1 + Math.random() * 2.5,
+      vy: 0.4 + Math.random() * 1.1
+    }));
+  }
+
+  function tick() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
+    for (const f of flakes) {
+      f.y += f.vy;
+      if (f.y > canvas.height) {
+        f.y = -4;
+        f.x = Math.random() * canvas.width;
+      }
+      ctx.beginPath();
+      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    requestAnimationFrame(tick);
+  }
+
+  window.addEventListener('resize', resize);
+  resize();
+  tick();
+}
+
+function calcAge(dobStr) {
+  if (!dobStr) return null;
+  const dob = new Date(dobStr);
+  if (Number.isNaN(dob.getTime())) return null;
+  const now = new Date();
+  let age = now.getFullYear() - dob.getFullYear();
+  const m = now.getMonth() - dob.getMonth();
+  if (m < 0 || (m === 0 && now.getDate() < dob.getDate())) age--;
+  return age;
+}
+
+function renderLookupMatch(profile) {
+  const resultEl = document.getElementById('lookup-result');
+  const age = calcAge(profile.dob);
+  const eta = formatEta(profile.city, getEffectiveNowMs());
+  const details = [];
+  if (profile.favouriteToy) details.push(`🎁 Toy on Elf Radar: <strong>${profile.favouriteToy}</strong>`);
+  if (profile.favouriteMusician) details.push(`🎵 Workshop Soundtrack: <strong>${profile.favouriteMusician}</strong>`);
+  if (profile.favouriteSport) details.push(`⚽ Reindeer Training Inspiration: <strong>${profile.favouriteSport}</strong>`);
+  if (profile.customNote) details.push(`📝 Elf Note: <em>${profile.customNote}</em>`);
+
+  resultEl.innerHTML = `
+    <span class="nice-badge">✅ Official Nice List Certified</span>
+    <h3>${profile.firstName} ${profile.lastInitial}. ${age !== null ? `(Age ${age})` : ''}</h3>
+    <p><strong>City:</strong> ${profile.city} • <strong>Santa ETA:</strong> ${eta}</p>
+    ${details.map((d) => `<p>${d}</p>`).join('')}
+  `;
+  resultEl.classList.remove('hidden');
+}
+
+function initLookup() {
+  const form = document.getElementById('lookup-form');
+  const scanning = document.getElementById('lookup-scanning');
+  const scanText = document.getElementById('scan-status-text');
+  const resultEl = document.getElementById('lookup-result');
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    unlockAudio();
+    const first = document.getElementById('lookup-first').value.trim().toLowerCase();
+    const last = document.getElementById('lookup-last').value.trim().toLowerCase();
+    const city = document.getElementById('lookup-city').value.trim().toLowerCase();
+
+    resultEl.classList.add('hidden');
+    scanning.classList.remove('hidden');
+
+    const steps = [
+      'Connecting to North Pole Satellite…',
+      'Decrypting Nice List Ledger…',
+      'Matching Elf Workshop Notes…'
+    ];
+    for (const msg of steps) {
+      scanText.textContent = msg;
+      playTone(540, 0.08, 'sine');
+      await new Promise((r) => setTimeout(r, 1100));
+    }
+
+    scanning.classList.add('hidden');
+    const found = state.profiles.find(
+      (p) =>
+        p.firstName.trim().toLowerCase() === first &&
+        p.lastInitial.trim().toLowerCase() === last &&
+        p.city.trim().toLowerCase() === city
+    );
+
+    if (found) {
+      matchedProfile = found;
+      playTone(784, 0.18, 'triangle');
+      renderLookupMatch(found);
+      updateTelemetry();
+    } else {
+      playTone(280, 0.15, 'sine');
+      resultEl.innerHTML = `
+        <h3>❄️ Still Checking the Workshop Scrolls!</h3>
+        <p>We couldn't find an exact match for <strong>${first} ${last}.</strong> in <strong>${city}</strong> yet. Ask a grown-up to verify your North Pole registration!</p>
+      `;
+      resultEl.classList.remove('hidden');
+    }
+  });
+}
+
+function initAdmin() {
+  const modal = document.getElementById('admin-modal');
+  const closeBtn = document.getElementById('admin-close');
+  const pinGate = document.getElementById('admin-pin-gate');
+  const adminBody = document.getElementById('admin-body');
+  const pinPrompt = document.getElementById('pin-prompt-text');
+  const pinForm = document.getElementById('pin-form');
+  const pinInput = document.getElementById('pin-input');
+  const pinError = document.getElementById('pin-error');
+
+  let tapCount = 0;
+  let tapTimer = null;
+  let holdTimer = null;
+
+  function openAdmin() {
+    modal.classList.remove('hidden');
+    pinGate.classList.remove('hidden');
+    adminBody.classList.add('hidden');
+    pinError.classList.add('hidden');
+    pinInput.value = '';
+    pinPrompt.textContent = state.pinHash
+      ? 'Enter your Admin PIN to unlock Santa’s Area.'
+      : 'First-run setup: Create a 4+ digit Admin PIN.';
+  }
+
+  function bindSecretTrigger(el) {
+    if (!el) return;
+    el.addEventListener('click', () => {
+      tapCount++;
+      clearTimeout(tapTimer);
+      tapTimer = setTimeout(() => { tapCount = 0; }, 1200);
+      if (tapCount >= 5) {
+        tapCount = 0;
+        openAdmin();
+      }
+    });
+    el.addEventListener('pointerdown', () => {
+      holdTimer = setTimeout(openAdmin, 3000);
+    });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach((ev) => {
+      el.addEventListener(ev, () => clearTimeout(holdTimer));
+    });
+  }
+
+  bindSecretTrigger(document.getElementById('north-pole-emblem'));
+  bindSecretTrigger(document.getElementById('secret-footer'));
+
+  closeBtn.addEventListener('click', () => modal.classList.add('hidden'));
+
+  pinForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const val = pinInput.value.trim();
+    if (val.length < 4) return;
+    const hash = await sha256(val);
+    if (!state.pinHash) {
+      state.pinHash = hash;
+      saveState(state);
+    } else if (hash !== state.pinHash) {
+      pinError.textContent = 'Incorrect PIN. Try again.';
+      pinError.classList.remove('hidden');
+      return;
+    }
+    pinGate.classList.add('hidden');
+    adminBody.classList.remove('hidden');
+    renderAdminProfiles();
+  });
+
+  // Time Override
+  const timeModeEl = document.getElementById('admin-time-mode');
+  const simTimeEl = document.getElementById('admin-sim-time');
+  timeModeEl.value = state.timeOverride.mode;
+  simTimeEl.classList.toggle('hidden', timeModeEl.value !== 'simulated');
+  timeModeEl.addEventListener('change', () => {
+    simTimeEl.classList.toggle('hidden', timeModeEl.value !== 'simulated');
+  });
+
+  document.getElementById('btn-save-time').addEventListener('click', () => {
+    state.timeOverride.mode = timeModeEl.value;
+    if (simTimeEl.value) {
+      state.timeOverride.simulatedIso = new Date(simTimeEl.value).toISOString();
+    }
+    saveState(state);
+    updateTelemetry();
+  });
+
+  // Profiles CRUD
+  const profForm = document.getElementById('profile-form');
+  const profList = document.getElementById('admin-profile-list');
+
+  function renderAdminProfiles() {
+    if (state.profiles.length === 0) {
+      profList.innerHTML = '<p class="muted">No child profiles yet.</p>';
+      return;
+    }
+    profList.innerHTML = state.profiles
+      .map(
+        (p) => `
+      <div class="profile-item">
+        <div><strong>${p.firstName} ${p.lastInitial}.</strong> — ${p.city}</div>
+        <div class="row-wrap">
+          <button type="button" class="secondary-btn" data-preview="${p.id}">Preview</button>
+          <button type="button" class="secondary-btn" data-edit="${p.id}">Edit</button>
+          <button type="button" class="danger-btn" data-del="${p.id}">Delete</button>
+        </div>
+      </div>`
+      )
+      .join('');
+  }
+
+  profList.addEventListener('click', (e) => {
+    const previewId = e.target.dataset.preview;
+    const editId = e.target.dataset.edit;
+    const delId = e.target.dataset.del;
+
+    if (previewId) {
+      const p = state.profiles.find((x) => x.id === previewId);
+      if (p) {
+        matchedProfile = p;
+        renderLookupMatch(p);
+        modal.classList.add('hidden');
+        document.querySelector('[data-tab="lookup"]').click();
+      }
+    } else if (editId) {
+      const p = state.profiles.find((x) => x.id === editId);
+      if (p) {
+        document.getElementById('prof-id').value = p.id;
+        document.getElementById('prof-first').value = p.firstName;
+        document.getElementById('prof-last').value = p.lastInitial;
+        document.getElementById('prof-dob').value = p.dob || '';
+        document.getElementById('prof-city').value = p.city;
+        document.getElementById('prof-toy').value = p.favouriteToy || '';
+        document.getElementById('prof-musician').value = p.favouriteMusician || '';
+        document.getElementById('prof-sport').value = p.favouriteSport || '';
+        document.getElementById('prof-note').value = p.customNote || '';
+      }
+    } else if (delId) {
+      state.profiles = state.profiles.filter((x) => x.id !== delId);
+      saveState(state);
+      renderAdminProfiles();
+    }
+  });
+
+  profForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const id = document.getElementById('prof-id').value || crypto.randomUUID();
+    const profile = {
+      id,
+      firstName: document.getElementById('prof-first').value.trim(),
+      lastInitial: document.getElementById('prof-last').value.trim(),
+      dob: document.getElementById('prof-dob').value,
+      city: document.getElementById('prof-city').value.trim(),
+      favouriteToy: document.getElementById('prof-toy').value.trim(),
+      favouriteMusician: document.getElementById('prof-musician').value.trim(),
+      favouriteSport: document.getElementById('prof-sport').value.trim(),
+      customNote: document.getElementById('prof-note').value.trim()
+    };
+    const idx = state.profiles.findIndex((x) => x.id === id);
+    if (idx >= 0) state.profiles[idx] = profile;
+    else state.profiles.push(profile);
+    saveState(state);
+    profForm.reset();
+    document.getElementById('prof-id').value = '';
+    renderAdminProfiles();
+  });
+
+  document.getElementById('btn-profile-clear').addEventListener('click', () => {
+    profForm.reset();
+    document.getElementById('prof-id').value = '';
+  });
+
+  // Export / Import / Reset
+  document.getElementById('btn-export-json').addEventListener('click', () => {
+    const blob = new Blob([exportStateJson(state)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'santa-tracker-backup.json';
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+
+  document.getElementById('input-import-json').addEventListener('change', async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    try {
+      const text = await file.text();
+      state = importStateJson(text);
+      renderAdminProfiles();
+      updateTelemetry();
+    } catch {
+      alert('Invalid JSON backup file.');
+    }
+  });
+
+  document.getElementById('btn-reset-app').addEventListener('click', () => {
+    if (confirm('Reset all profiles, PIN, and scores?')) {
+      state = resetState();
+      matchedProfile = null;
+      modal.classList.add('hidden');
+      updateTelemetry();
+    }
+  });
+}
+
+async function bootstrap() {
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
+
+  // Mute toggle
+  const muteBtn = document.getElementById('mute-toggle');
+  const muteIcon = document.getElementById('mute-icon');
+  const muteLabel = document.getElementById('mute-label');
+  const syncMuteUI = () => {
+    muteIcon.textContent = state.muted ? '🔇' : '🔊';
+    muteLabel.textContent = state.muted ? 'Muted' : 'Sound On';
+  };
+  syncMuteUI();
+  muteBtn.addEventListener('click', () => {
+    state.muted = !state.muted;
+    saveState(state);
+    syncMuteUI();
+    if (!state.muted) unlockAudio();
+  });
+
+  // Tabs
+  document.querySelectorAll('.tab-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach((b) => {
+        b.classList.remove('active');
+        b.setAttribute('aria-selected', 'false');
+      });
+      document.querySelectorAll('.tab-panel').forEach((p) => p.classList.remove('active'));
+      btn.classList.add('active');
+      btn.setAttribute('aria-selected', 'true');
+      document.getElementById(`tab-${btn.dataset.tab}`).classList.add('active');
+    });
+  });
+
+  document.querySelectorAll('.arcade-tab').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.arcade-tab').forEach((b) => b.classList.remove('active'));
+      document.querySelectorAll('.game-container').forEach((g) => g.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(`game-${btn.dataset.game}`).classList.add('active');
+    });
+  });
+
+  // Load route
+  try {
+    const res = await fetch('./src/data/route.json');
+    routeData = await res.json();
+  } catch {
+    routeData = { stops: [] };
+  }
+
+  santaMap = new SantaMap('santa-map', 'offline-radar-badge');
+  santaMap.init(routeData.stops);
+  updateTelemetry();
+  setInterval(updateTelemetry, 10000);
+
+  initSnow();
+  initLookup();
+  initAdmin();
+
+  initChimneyDrop({
+    canvasId: 'canvas-chimney',
+    startBtnId: 'btn-chimney-start',
+    dropBtnId: 'btn-chimney-drop',
+    bestElId: 'score-chimney-best',
+    playTone,
+    getBestScore: () => state.scores.chimneyDrop,
+    onBestScore: (s) => { state.scores.chimneyDrop = s; saveState(state); },
+    getFavouriteToy: () => matchedProfile?.favouriteToy || state.profiles[0]?.favouriteToy || ''
+  });
+
+  initSignalDecoder({
+    startBtnId: 'btn-decoder-start',
+    statusId: 'decoder-status',
+    padsContainerId: 'decoder-pads',
+    bestElId: 'score-decoder-best',
+    playTone,
+    getBestScore: () => state.scores.signalDecoder,
+    onBestScore: (s) => { state.scores.signalDecoder = s; saveState(state); }
+  });
+
+  initAirTraffic({
+    canvasId: 'canvas-atc',
+    startBtnId: 'btn-atc-start',
+    hudId: 'atc-hud',
+    bestElId: 'score-atc-best',
+    playTone,
+    getBestScore: () => state.scores.airTraffic,
+    onBestScore: (s) => { state.scores.airTraffic = s; saveState(state); }
+  });
+}
+
+bootstrap();

@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#071124">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Santa Tracker">
+  <title>Santa Tracker — North Pole Command</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="./assets/icons/icon.svg">
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/icons/icon-180.png">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <canvas id="snow-canvas" aria-hidden="true"></canvas>
+
+  <header class="app-header">
+    <div class="brand" id="north-pole-emblem" title="North Pole Command">
+      <img src="./assets/icons/icon.svg" alt="North Pole Emblem" class="brand-icon" width="40" height="40">
+      <div>
+        <h1>North Pole Command</h1>
+        <p class="subtitle" id="utc-clock">Connecting to Sleigh Telemetry…</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button id="mute-toggle" class="icon-btn" type="button" aria-label="Toggle Sound" title="Toggle Sound">
+        <span id="mute-icon">🔊</span>
+        <span id="mute-label" class="btn-label">Sound On</span>
+      </button>
+    </div>
+  </header>
+
+  <div id="bedtime-banner" class="bedtime-banner hidden" role="alert">
+    <span class="banner-star">✨</span>
+    <div>
+      <strong>Santa is Approaching!</strong>
+      <span id="bedtime-text">Time to get cosy in bed — Santa is less than 30 minutes away!</span>
+    </div>
+  </div>
+
+  <nav class="tab-bar" role="tablist" aria-label="Main Navigation">
+    <button class="tab-btn active" role="tab" aria-selected="true" data-tab="tracker">
+      <span>🛷</span> Live Map
+    </button>
+    <button class="tab-btn" role="tab" aria-selected="false" data-tab="lookup">
+      <span>📜</span> Nice List
+    </button>
+    <button class="tab-btn" role="tab" aria-selected="false" data-tab="arcade">
+      <span>🎮</span> Elf Arcade
+    </button>
+  </nav>
+
+  <main class="app-main">
+    <!-- TAB 1: LIVE MAP -->
+    <section id="tab-tracker" class="tab-panel active" role="tabpanel">
+      <div class="map-shell">
+        <div id="santa-map" class="santa-map" aria-label="Interactive Santa Tracker Map"></div>
+        <div id="offline-radar-badge" class="radar-badge hidden">📡 Offline Radar Mode</div>
+      </div>
+
+      <div class="telemetry-grid">
+        <div class="telemetry-card">
+          <span class="label">Current Location</span>
+          <strong id="tel-location">North Pole</strong>
+        </div>
+        <div class="telemetry-card">
+          <span class="label">Next Stop</span>
+          <strong id="tel-next">Calculating…</strong>
+        </div>
+        <div class="telemetry-card">
+          <span class="label">ETA to Your City</span>
+          <strong id="tel-eta">Check Nice List</strong>
+        </div>
+        <div class="telemetry-card">
+          <span class="label">Presents Delivered</span>
+          <strong id="tel-presents">0</strong>
+        </div>
+        <div class="telemetry-card">
+          <span class="label">Altitude</span>
+          <strong id="tel-altitude">32,000 ft</strong>
+        </div>
+        <div class="telemetry-card">
+          <span class="label">Sleigh Speed</span>
+          <strong id="tel-speed">Mach 4.2</strong>
+        </div>
+      </div>
+
+      <section class="dispatch-panel">
+        <h2>📡 Elf Dispatch Log</h2>
+        <ul id="dispatch-log" class="dispatch-list"></ul>
+      </section>
+    </section>
+
+    <!-- TAB 2: NICE LIST LOOKUP -->
+    <section id="tab-lookup" class="tab-panel" role="tabpanel">
+      <div class="card lookup-card">
+        <h2>📜 North Pole Nice List Lookup</h2>
+        <p class="muted">Enter your details to check your official Nice List status and Santa's ETA.</p>
+        <form id="lookup-form" class="lookup-form">
+          <label>
+            First Name
+            <input type="text" id="lookup-first" required autocomplete="off" placeholder="e.g. Leo">
+          </label>
+          <label>
+            Last Initial
+            <input type="text" id="lookup-last" required maxlength="2" autocomplete="off" placeholder="e.g. M">
+          </label>
+          <label>
+            Your City
+            <input type="text" id="lookup-city" required autocomplete="off" placeholder="e.g. London">
+          </label>
+          <button type="submit" class="primary-btn">🔍 Scan North Pole Ledger</button>
+        </form>
+
+        <div id="lookup-scanning" class="scanning-box hidden" aria-live="polite">
+          <div class="radar-spinner"></div>
+          <p id="scan-status-text">Connecting to North Pole Satellite…</p>
+        </div>
+
+        <div id="lookup-result" class="lookup-result hidden" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: ELF ARCADE -->
+    <section id="tab-arcade" class="tab-panel" role="tabpanel">
+      <div class="arcade-selector">
+        <button class="arcade-tab active" data-game="chimney">🎁 Chimney Drop</button>
+        <button class="arcade-tab" data-game="decoder">📡 Signal Decoder</button>
+        <button class="arcade-tab" data-game="atc">✈️ Elf Air-Traffic</button>
+      </div>
+
+      <div id="game-chimney" class="game-container active">
+        <div class="game-header">
+          <div>
+            <h3>🎁 Chimney Drop</h3>
+            <p class="muted">Tap or press Space to drop presents down chimneys! Watch the wind drift.</p>
+          </div>
+          <div class="score-pill">Best: <strong id="score-chimney-best">0</strong></div>
+        </div>
+        <canvas id="canvas-chimney" width="720" height="400" class="game-canvas"></canvas>
+        <div class="game-controls">
+          <button id="btn-chimney-start" class="primary-btn" type="button">Start / Restart</button>
+          <button id="btn-chimney-drop" class="accent-btn" type="button">Drop Present!</button>
+        </div>
+      </div>
+
+      <div id="game-decoder" class="game-container">
+        <div class="game-header">
+          <div>
+            <h3>📡 North Pole Signal Decoder</h3>
+            <p class="muted">Listen and repeat the Elf Radio light &amp; tone sequence.</p>
+          </div>
+          <div class="score-pill">Best: <strong id="score-decoder-best">0</strong></div>
+        </div>
+        <div class="decoder-status" id="decoder-status">Press Start to receive transmission</div>
+        <div class="decoder-pads" id="decoder-pads">
+          <button class="decoder-pad pad-red" data-pad="0" type="button">🔴 Alpha</button>
+          <button class="decoder-pad pad-gold" data-pad="1" type="button">🟡 Star</button>
+          <button class="decoder-pad pad-green" data-pad="2" type="button">🟢 Pine</button>
+          <button class="decoder-pad pad-blue" data-pad="3" type="button">🔵 Frost</button>
+        </div>
+        <div class="game-controls">
+          <button id="btn-decoder-start" class="primary-btn" type="button">Start Transmission</button>
+        </div>
+      </div>
+
+      <div id="game-atc" class="game-container">
+        <div class="game-header">
+          <div>
+            <h3>✈️ Elf Air-Traffic Control</h3>
+            <p class="muted">Draw flight paths from each sleigh to its matching coloured landing pad. No collisions!</p>
+          </div>
+          <div class="score-pill">Best: <strong id="score-atc-best">0</strong></div>
+        </div>
+        <canvas id="canvas-atc" width="720" height="420" class="game-canvas atc-canvas"></canvas>
+        <div class="game-controls">
+          <button id="btn-atc-start" class="primary-btn" type="button">Start Shift</button>
+          <span class="muted" id="atc-hud">Landed: 0</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer" id="secret-footer">
+    <span>North Pole Command • Zero-Backend Private PWA</span>
+    <span class="footer-dot">•</span>
+    <span>Tap or hold emblem for Elf Telemetry</span>
+  </footer>
+
+  <!-- HIDDEN ADMIN MODAL ("SANTA'S AREA") -->
+  <div id="admin-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="admin-title">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="admin-title">🎅 Santa's Area (Admin)</h2>
+        <button id="admin-close" class="icon-btn" type="button" aria-label="Close Admin">✕</button>
+      </div>
+
+      <!-- PIN Gate -->
+      <div id="admin-pin-gate">
+        <p id="pin-prompt-text" class="muted">Enter your 4+ digit Admin PIN.</p>
+        <form id="pin-form" class="pin-form">
+          <input type="password" id="pin-input" inputmode="numeric" minlength="4" required placeholder="Enter PIN">
+          <button type="submit" class="primary-btn">Unlock</button>
+        </form>
+        <p id="pin-error" class="error-text hidden"></p>
+      </div>
+
+      <!-- Admin Body -->
+      <div id="admin-body" class="hidden">
+        <section class="admin-section">
+          <h3>⏱️ Time &amp; Simulation Override</h3>
+          <div class="row-wrap">
+            <select id="admin-time-mode">
+              <option value="live">Live UTC Clock</option>
+              <option value="simulated">Simulated Christmas Eve</option>
+              <option value="approaching">Instant "Santa is Approaching!" (15m ETA)</option>
+            </select>
+            <input type="datetime-local" id="admin-sim-time" class="hidden">
+            <button id="btn-save-time" class="primary-btn" type="button">Apply</button>
+          </div>
+        </section>
+
+        <section class="admin-section">
+          <h3>👧 Child Profiles</h3>
+          <div id="admin-profile-list" class="profile-list"></div>
+          <form id="profile-form" class="profile-form">
+            <input type="hidden" id="prof-id">
+            <div class="grid-2">
+              <input type="text" id="prof-first" placeholder="First Name *" required>
+              <input type="text" id="prof-last" placeholder="Last Initial *" maxlength="2" required>
+              <input type="date" id="prof-dob" required title="Date of Birth">
+              <input type="text" id="prof-city" placeholder="City *" required>
+              <input type="text" id="prof-toy" placeholder="Favourite Toy">
+              <input type="text" id="prof-musician" placeholder="Favourite Musician">
+              <input type="text" id="prof-sport" placeholder="Favourite Sport">
+              <input type="text" id="prof-note" placeholder="Custom Elf Note">
+            </div>
+            <div class="row-wrap">
+              <button type="submit" class="primary-btn">Save Profile</button>
+              <button type="button" id="btn-profile-clear" class="secondary-btn">Clear Form</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="admin-section">
+          <h3>💾 Backup, Restore &amp; Reset</h3>
+          <div class="row-wrap">
+            <button id="btn-export-json" class="secondary-btn" type="button">Export JSON</button>
+            <label class="secondary-btn file-label">
+              Import JSON
+              <input type="file" id="input-import-json" accept="application/json" hidden>
+            </label>
+            <button id="btn-reset-app" class="danger-btn" type="button">Reset App State</button>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script type="module" src="./src/app.js"></script>
+</body>
+</html>

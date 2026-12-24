@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="sky" cx="50%" cy="38%" r="65%">
+      <stop offset="0%" stop-color="#153264"/>
+      <stop offset="65%" stop-color="#0a1935"/>
+      <stop offset="100%" stop-color="#050d1d"/>
+    </radialGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffd97d" stop-opacity="0.95"/>
+      <stop offset="50%" stop-color="#f7b733" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#f7b733" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffe599"/>
+      <stop offset="100%" stop-color="#e59a1a"/>
+    </linearGradient>
+    <linearGradient id="red" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#e63946"/>
+      <stop offset="100%" stop-color="#9e1b24"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="512" height="512" rx="108" fill="url(#sky)"/>
+  <circle cx="256" cy="236" r="190" fill="url(#glow)"/>
+
+  <!-- Stars -->
+  <g fill="#fff8dc" opacity="0.9">
+    <circle cx="104" cy="116" r="4"/>
+    <circle cx="152" cy="82" r="2.5"/>
+    <circle cx="388" cy="102" r="3.5"/>
+    <circle cx="416" cy="168" r="2.5"/>
+    <circle cx="92" cy="244" r="3"/>
+    <circle cx="422" cy="288" r="3.5"/>
+    <circle cx="136" cy="392" r="3"/>
+    <circle cx="378" cy="388" r="2.5"/>
+  </g>
+
+  <!-- North Star -->
+  <path d="M256 64 L268 104 L308 116 L268 128 L256 168 L244 128 L204 116 L244 104 Z" fill="url(#gold)"/>
+
+  <!-- Radar Ring -->
+  <circle cx="256" cy="264" r="146" fill="none" stroke="#ffd97d" stroke-opacity="0.28" stroke-width="3" stroke-dasharray="8 10"/>
+
+  <!-- Sleigh Runners -->
+  <path d="M138 334 C190 342, 290 342, 344 328 C362 323, 374 308, 368 294" fill="none" stroke="url(#gold)" stroke-width="10" stroke-linecap="round"/>
+  <path d="M168 336 L176 310 M292 334 L286 308" stroke="url(#gold)" stroke-width="8" stroke-linecap="round"/>
+
+  <!-- Sleigh Body -->
+  <path d="M142 268 C142 252, 162 246, 188 258 C218 272, 260 272, 296 250 C316 238, 336 246, 336 266 C336 296, 308 314, 246 314 C180 314, 142 296, 142 268 Z" fill="url(#red)" stroke="url(#gold)" stroke-width="5"/>
+
+  <!-- Gift Sack -->
+  <circle cx="192" cy="242" r="28" fill="#8d5524"/>
+  <rect x="218" y="226" width="28" height="28" rx="4" fill="#2a9d8f" stroke="#ffd97d" stroke-width="3"/>
+  <rect x="248" y="234" width="24" height="24" rx="4" fill="#f4a261" stroke="#ffd97d" stroke-width="3"/>
+
+  <!-- Santa -->
+  <circle cx="292" cy="228" r="18" fill="#ffd9c0"/>
+  <path d="M274 226 C276 206, 308 206, 310 226 Z" fill="#e63946"/>
+  <circle cx="312" cy="218" r="6" fill="#ffffff"/>
+  <path d="M276 234 C284 248, 300 248, 308 234" fill="#ffffff"/>
+
+  <!-- Sparkle Trail -->
+  <path d="M84 294 Q112 288 134 276" fill="none" stroke="#ffd97d" stroke-width="4" stroke-linecap="round" stroke-dasharray="6 8"/>
+</svg>
