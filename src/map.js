@@ -197,8 +197,9 @@ export function computeSantaState(route, nowMs, savedProgress) {
 
   const lat = prevStop.lat + (nextStop.lat - prevStop.lat) * frac;
   const lng = prevStop.lng + (nextStop.lng - prevStop.lng) * frac;
-  const rawPresents = Math.round(prevStop.presents + (nextStop.presents - prevStop.presents) * frac);
-  const presentsDelivered = Math.max(rawPresents, savedProgress?.presentsDelivered || 0);
+  const presentsDelivered = Math.round(
+    prevStop.presents + (nextStop.presents - prevStop.presents) * frac
+  );
 
   const visitedStops = stops.slice(0, prevIdx + 1);
   const trailCoords = visitedStops.map((s) => [s.lat, s.lng]);
