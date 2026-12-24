@@ -443,7 +443,7 @@ function initAdmin() {
 
 async function bootstrap() {
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js').catch(() => {});
+    navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(() => {});
   }
 
   // Mute toggle
