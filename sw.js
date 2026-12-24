@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'santa-tracker-v6';
+const CACHE_VERSION = 'santa-tracker-v7';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -50,18 +50,15 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.origin === self.location.origin) {
     event.respondWith(
-      caches.match(request).then((cached) => {
-        if (cached) return cached;
-        return fetch(request)
-          .then((response) => {
-            if (response && response.ok) {
-              const clone = response.clone();
-              caches.open(CACHE_VERSION).then((cache) => cache.put(request, clone));
-            }
-            return response;
-          })
-          .catch(() => caches.match('./index.html'));
-      })
+      fetch(request)
+        .then((response) => {
+          if (response && response.ok) {
+            const clone = response.clone();
+            caches.open(CACHE_VERSION).then((cache) => cache.put(request, clone));
+          }
+          return response;
+        })
+        .catch(() => caches.match(request).then((cached) => cached || caches.match('./index.html')))
     );
   }
 });
