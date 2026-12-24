@@ -503,7 +503,7 @@ async function bootstrap() {
   santaMap = new SantaMap('santa-map', 'offline-radar-badge');
   santaMap.init(routeData.stops);
   updateTelemetry();
-  setInterval(updateTelemetry, 10000);
+  setInterval(updateTelemetry, 1000);
 
   initSnow();
   initLookup();
