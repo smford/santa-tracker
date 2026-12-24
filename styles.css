@@ -160,6 +160,10 @@ html, body {
   height: 360px;
 }
 
+.santa-map .leaflet-tile-pane {
+  filter: invert(100%) hue-rotate(180deg) brightness(92%) contrast(90%) saturate(85%);
+}
+
 .radar-badge {
   position: absolute;
   top: 12px;
