@@ -127,7 +127,17 @@ function initRadioBanner() {
     'Elf Sprout: "Air-traffic radar shows 340% more cookies left out than last year!"',
     'Santa: "Blitzen just sneezed and boosted us to Mach 4.5! Hang onto your hats, elves!"',
     'Elf Cocoa: "Hot chocolate reserves holding steady at 400 gallons. Marshmallow level: critical."',
-    'Santa: "Checking the Nice List twice... yep, everyone here is looking sparkling!"'
+    'Santa: "Checking the Nice List twice... yep, everyone here is looking sparkling!"',
+    'Elf Jingle: "Comet just tried to parallel park the sleigh on a trampoline. 10/10 bounce."',
+    'Santa: "Who packed 400 squeaky rubber ducks in Sack #3?! Every bump sounds like a pond!"',
+    'Elf Twinkle: "North Pole Weather reports 100% chance of glitter flurries over Sector 9."',
+    'Santa: "Cupid insists we stop for carrot sticks. Honestly, the crunching is deafening on comms."',
+    'Elf Waffles: "Just discovered Vixen has been sneaking gingerbread cookies out of the glovebox!"',
+    'Santa: "Chimney #42,819 had a plate of warm brownies. Best. Pitstop. Ever."',
+    'Elf Zippy: "Santa, your beard is blocking the rear-view mirror again!"',
+    'Santa: "Ho ho! Tell the wrapping department to ease up on the tape — I nearly needed a crowbar!"',
+    'Elf Noodle: "Breaking news: Snowman security guard melted slightly from laughing at a dad joke."',
+    'Santa: "Turbo-carrots engaged! Next stop coming up faster than you can say Ho-Ho-Ho!"'
   ];
   let idx = 0;
   radioEl.textContent = lines[idx];

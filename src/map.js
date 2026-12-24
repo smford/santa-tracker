@@ -37,9 +37,9 @@ export class SantaMap {
 
       const sleighIcon = window.L.divIcon({
         className: 'santa-sleigh-pin',
-        html: '<div style="font-size:28px;filter:drop-shadow(0 0 10px #ffd97d);">🛷</div>',
-        iconSize: [32, 32],
-        iconAnchor: [16, 16]
+        html: '<div class="santa-pin-wrap"><span class="santa-pulse-ring"></span><span class="santa-sleigh-emoji">🛷</span></div>',
+        iconSize: [48, 48],
+        iconAnchor: [24, 24]
       });
 
       this.sleighMarker = window.L.marker([89.9, 0], { icon: sleighIcon }).addTo(this.map);

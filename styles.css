@@ -238,6 +238,35 @@ h1, h2, h3, .tab-btn, .primary-btn, .accent-btn, .arcade-tab {
   height: 380px;
 }
 
+.santa-pin-wrap {
+  position: relative;
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.santa-pulse-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 3px solid var(--red);
+  background: rgba(255, 202, 40, 0.32);
+  animation: santa-pulse 1.6s ease-out infinite;
+}
+
+.santa-sleigh-emoji {
+  position: relative;
+  font-size: 28px;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.35));
+}
+
+@keyframes santa-pulse {
+  0% { transform: scale(0.65); opacity: 0.95; }
+  100% { transform: scale(1.75); opacity: 0; }
+}
+
 .stop-label {
   background: #ffffff !important;
   color: var(--ink) !important;
