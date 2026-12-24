@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'santa-tracker-v16';
+const CACHE_VERSION = 'santa-tracker-v17';
 const STATIC_ASSETS = [
   './',
   './index.html',

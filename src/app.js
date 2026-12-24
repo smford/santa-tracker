@@ -209,7 +209,9 @@ function renderLookupMatch(profile) {
   const details = [];
   if (profile.favouriteToy) details.push(`🎁 Toy on Elf Radar: <strong>${profile.favouriteToy}</strong>`);
   if (profile.favouriteMusician) details.push(`🎵 Workshop Soundtrack: <strong>${profile.favouriteMusician}</strong>`);
-  if (profile.favouriteSport) details.push(`⚽ Reindeer Training Inspiration: <strong>${profile.favouriteSport}</strong>`);
+  const food = profile.favouriteFood || profile.favouriteSport;
+  if (food) details.push(`🍕 Favourite Festive Fuel: <strong>${food}</strong>`);
+  if (profile.favouriteTrait) details.push(`🌟 Special Elf Trait: <strong>${profile.favouriteTrait}</strong>`);
   if (profile.customNote) details.push(`📝 Elf Note: <em>${profile.customNote}</em>`);
 
   resultEl.innerHTML = `
@@ -408,7 +410,8 @@ function initAdmin() {
         document.getElementById('prof-city').value = p.city;
         document.getElementById('prof-toy').value = p.favouriteToy || '';
         document.getElementById('prof-musician').value = p.favouriteMusician || '';
-        document.getElementById('prof-sport').value = p.favouriteSport || '';
+        document.getElementById('prof-food').value = p.favouriteFood || p.favouriteSport || '';
+        document.getElementById('prof-trait').value = p.favouriteTrait || '';
         document.getElementById('prof-note').value = p.customNote || '';
       }
     } else if (delId) {
@@ -429,7 +432,8 @@ function initAdmin() {
       city: document.getElementById('prof-city').value.trim(),
       favouriteToy: document.getElementById('prof-toy').value.trim(),
       favouriteMusician: document.getElementById('prof-musician').value.trim(),
-      favouriteSport: document.getElementById('prof-sport').value.trim(),
+      favouriteFood: document.getElementById('prof-food').value.trim(),
+      favouriteTrait: document.getElementById('prof-trait').value.trim(),
       customNote: document.getElementById('prof-note').value.trim()
     };
     const idx = state.profiles.findIndex((x) => x.id === id);
