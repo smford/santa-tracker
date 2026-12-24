@@ -7,6 +7,7 @@ export class SantaMap {
     this.trailLine = null;
     this.fallbackCanvas = null;
     this.useFallback = false;
+    this._hasCentered = false;
   }
 
   init(stops) {
@@ -21,7 +22,13 @@ export class SantaMap {
         zoom: 2,
         minZoom: 2,
         maxZoom: 8,
-        worldCopyJump: true
+        worldCopyJump: true,
+        preferCanvas: true
+      });
+
+      setTimeout(() => this.map && this.map.invalidateSize(), 250);
+      window.addEventListener('resize', () => {
+        if (this.map) this.map.invalidateSize();
       });
 
       const tiles = window.L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -94,6 +101,11 @@ export class SantaMap {
     this.sleighMarker.setLatLng([lat, lng]);
     if (this.trailLine && trailCoords.length > 0) {
       this.trailLine.setLatLngs(trailCoords);
+    }
+    if (!this._hasCentered) {
+      this._hasCentered = true;
+      this.map.setView([lat, lng], 3, { animate: false });
+      this.map.invalidateSize();
     }
   }
 
