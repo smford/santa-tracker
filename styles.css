@@ -257,6 +257,8 @@ h1, h2, h3, .tab-btn, .primary-btn, .accent-btn, .arcade-tab {
 .santa-map {
   width: 100%;
   height: 380px;
+  isolation: isolate;
+  transform: translateZ(0);
 }
 
 .santa-pin-wrap {

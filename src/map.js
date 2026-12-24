@@ -22,8 +22,7 @@ export class SantaMap {
         zoom: 2,
         minZoom: 2,
         maxZoom: 8,
-        worldCopyJump: true,
-        preferCanvas: true
+        worldCopyJump: true
       });
 
       setTimeout(() => this.map && this.map.invalidateSize(), 250);
@@ -49,8 +48,8 @@ export class SantaMap {
         iconAnchor: [24, 24]
       });
 
-      this.sleighMarker = window.L.marker([89.9, 0], { icon: sleighIcon }).addTo(this.map);
-      this.trailLine = window.L.polyline([], {
+      this.sleighMarker = window.L.marker([89.9, 0], { icon: sleighIcon, zIndexOffset: 1000 }).addTo(this.map);
+      this.trailLine = window.L.polyline([[89.9, 0]], {
         color: '#e53935',
         weight: 4,
         dashArray: '8 8',
