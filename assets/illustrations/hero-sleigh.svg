@@ -1,45 +1,35 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 110">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 116">
   <defs>
-    <radialGradient id="moonGlow" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#fff3b0" stop-opacity="0.95"/>
-      <stop offset="100%" stop-color="#ffd97d" stop-opacity="0"/>
+    <radialGradient id="gMoon" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fff59d" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#ffd54f" stop-opacity="0"/>
     </radialGradient>
   </defs>
-  <!-- Twinkling Stars -->
-  <g fill="#fff8dc">
-    <circle cx="28" cy="24" r="2.5"/>
-    <circle cx="95" cy="16" r="2"/>
-    <circle cx="195" cy="14" r="3"/>
-    <circle cx="290" cy="20" r="2.5"/>
-    <circle cx="335" cy="34" r="2"/>
+  <g fill="#fff59d">
+    <path d="M32 22 L35 28 L41 30 L35 32 L32 38 L29 32 L23 30 L29 28 Z"/>
+    <path d="M188 12 L191 18 L197 20 L191 22 L188 28 L185 22 L179 20 L185 18 Z"/>
+    <circle cx="96" cy="18" r="2.5"/><circle cx="264" cy="18" r="2.5"/><circle cx="352" cy="36" r="2"/>
   </g>
-  <!-- Fluffy Clouds -->
-  <g fill="#1b3a6d" opacity="0.75">
-    <circle cx="65" cy="86" r="18"/><circle cx="88" cy="82" r="22"/><circle cx="112" cy="88" r="16"/>
-    <circle cx="245" cy="88" r="16"/><circle cx="268" cy="82" r="22"/><circle cx="292" cy="88" r="17"/>
-  </g>
-  <!-- Golden Moon -->
-  <circle cx="305" cy="42" r="34" fill="url(#moonGlow)"/>
-  <circle cx="305" cy="42" r="20" fill="#ffe599"/>
-  <!-- Reins -->
-  <path d="M126 62 Q178 68 232 52" fill="none" stroke="#ffd97d" stroke-width="2.5" stroke-dasharray="4 3"/>
-  <!-- Sleigh -->
-  <path d="M52 78 Q92 84 128 74 Q138 70 134 62" fill="none" stroke="#ffd97d" stroke-width="5" stroke-linecap="round"/>
-  <path d="M58 52 C58 42, 74 42, 86 50 C102 58, 120 56, 130 46 C138 40, 146 46, 144 58 C142 70, 124 76, 94 76 C68 76, 58 66, 58 52 Z" fill="#e63946" stroke="#ffd97d" stroke-width="3"/>
-  <!-- Cute Santa -->
-  <circle cx="112" cy="40" r="11" fill="#ffd9c0" stroke="#5c3a21" stroke-width="1.5"/>
-  <circle cx="107" cy="42" r="2" fill="#f28482"/><circle cx="117" cy="42" r="2" fill="#f28482"/>
-  <circle cx="109" cy="38" r="1.4" fill="#1d2d44"/><circle cx="115" cy="38" r="1.4" fill="#1d2d44"/>
-  <path d="M101 36 C103 24, 121 24, 123 36 Z" fill="#e63946"/>
-  <circle cx="125" cy="32" r="4" fill="#ffffff"/>
-  <path d="M102 44 C107 53, 117 53, 122 44" fill="#ffffff"/>
-  <!-- Cheerful Reindeer (Rudolph) -->
-  <ellipse cx="238" cy="58" rx="18" ry="11" fill="#a66a38" stroke="#5c3a21" stroke-width="2"/>
-  <circle cx="256" cy="46" r="10" fill="#a66a38" stroke="#5c3a21" stroke-width="2"/>
-  <!-- Antlers -->
-  <path d="M252 37 L248 26 M252 31 L245 30 M260 37 L264 26 M260 31 L267 30" stroke="#ffd97d" stroke-width="2.5" stroke-linecap="round"/>
-  <!-- Rudolph's Glowing Red Nose -->
-  <circle cx="267" cy="46" r="4.5" fill="#ff2a3c"/>
-  <circle cx="267" cy="46" r="8" fill="#ff2a3c" opacity="0.35"/>
-  <circle cx="258" cy="43" r="1.6" fill="#1d2d44"/>
+  <circle cx="316" cy="44" r="36" fill="url(#gMoon)"/>
+  <circle cx="316" cy="44" r="22" fill="#ffe082"/>
+  <path d="M136 66 Q188 74 242 56" fill="none" stroke="#ffd54f" stroke-width="3" stroke-linecap="round"/>
+  <path d="M46 86 Q94 94 138 82 Q150 78 144 68" fill="none" stroke="#ffd54f" stroke-width="6" stroke-linecap="round"/>
+  <path d="M72 88 L78 72 M118 85 L114 70" stroke="#ffb300" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="76" cy="50" r="18" fill="#00a86b"/>
+  <rect x="82" y="34" width="16" height="16" rx="3" fill="#29b6f6"/>
+  <rect x="88" y="34" width="4" height="16" fill="#ffd54f"/>
+  <path d="M52 54 C52 44, 72 44, 88 54 C106 64, 126 60, 138 48 C146 42, 156 48, 154 62 C150 76, 128 82, 94 82 C66 82, 52 70, 52 54 Z" fill="#e53935"/>
+  <path d="M54 64 C66 76, 94 82, 128 76 C142 73, 150 67, 153 60 C150 75, 128 82, 94 82 C66 82, 54 74, 54 64 Z" fill="#b71c1c"/>
+  <circle cx="118" cy="40" r="13" fill="#ffccbc"/>
+  <path d="M105 36 C107 20, 129 20, 131 36 Z" fill="#e53935"/>
+  <rect x="104" y="33" width="28" height="6" rx="3" fill="#ffffff"/>
+  <circle cx="133" cy="30" r="4.5" fill="#ffffff"/>
+  <path d="M105 44 C111 58, 125 58, 131 44 Z" fill="#ffffff"/>
+  <circle cx="113" cy="39" r="1.7" fill="#263238"/><circle cx="123" cy="39" r="1.7" fill="#263238"/>
+  <ellipse cx="248" cy="60" rx="20" ry="12" fill="#8d5524"/>
+  <circle cx="268" cy="46" r="11" fill="#a66a38"/>
+  <path d="M264 36 L259 22 M264 29 L256 28 M272 36 L277 22 M272 29 L280 28" stroke="#ffd54f" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="280" cy="46" r="5" fill="#ff1744"/>
+  <circle cx="280" cy="46" r="9" fill="#ff1744" opacity="0.35"/>
+  <circle cx="270" cy="43" r="1.8" fill="#263238"/>
 </svg>
