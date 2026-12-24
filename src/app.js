@@ -396,11 +396,10 @@ function initAdmin() {
   function renderAdminProfiles() {
     if (state.profiles.length === 0) {
       profList.innerHTML = '<p class="muted">No child profiles yet.</p>';
-      return;
-    }
-    profList.innerHTML = state.profiles
-      .map(
-        (p) => `
+    } else {
+      profList.innerHTML = state.profiles
+        .map(
+          (p) => `
       <div class="profile-item">
         <div><strong>${p.firstName} ${p.lastInitial}.</strong> — ${p.city}</div>
         <div class="row-wrap">
@@ -409,8 +408,12 @@ function initAdmin() {
           <button type="button" class="danger-btn" data-del="${p.id}">Delete</button>
         </div>
       </div>`
-      )
-      .join('');
+        )
+        .join('');
+    }
+    if (typeof renderSetupQr === 'function' && !qrPanel.classList.contains('hidden') && !qrOutput.classList.contains('hidden')) {
+      renderSetupQr();
+    }
   }
 
   profList.addEventListener('click', (e) => {
@@ -507,10 +510,11 @@ function initAdmin() {
     qrPanel.classList.add('hidden');
   });
 
-  document.getElementById('btn-qr-show').addEventListener('click', () => {
+  function renderSetupQr() {
     stopQrScanner();
     qrPanel.classList.remove('hidden');
     qrOutput.classList.remove('hidden');
+    qrOutput.innerHTML = '';
 
     const payload = JSON.stringify({
       pinHash: state.pinHash,
@@ -523,15 +527,16 @@ function initAdmin() {
         qr.addData(payload);
         qr.make();
         qrOutput.innerHTML = qr.createSvgTag({ cellSize: 5, margin: 2 });
-        qrStatus.textContent = `Scan this QR on another tablet to copy ${state.profiles.length} child profile(s) and your PIN.`;
+        qrStatus.textContent = `Scan this QR on another tablet to copy ${state.profiles.length} profile(s) and your PIN.`;
         return;
       } catch {
         // Fall through if payload exceeds QR capacity
       }
     }
-    qrOutput.innerHTML = '';
     qrStatus.textContent = 'QR library unavailable or data too large — use Export JSON instead.';
-  });
+  }
+
+  document.getElementById('btn-qr-show').addEventListener('click', renderSetupQr);
 
   document.getElementById('btn-qr-scan').addEventListener('click', async () => {
     stopQrScanner();
