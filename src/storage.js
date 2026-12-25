@@ -20,7 +20,8 @@ const DEFAULT_STATE = {
     airTraffic: 0,
     snackCatch: 0
   },
-  muted: false
+  muted: false,
+  diarrheaTrail: true
 };
 
 export function loadState() {

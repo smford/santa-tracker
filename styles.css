@@ -318,6 +318,46 @@ h1, h2, h3, .tab-btn, .primary-btn, .accent-btn, .arcade-tab {
   font-weight: 800;
 }
 
+.map-toggle-btn {
+  position: absolute;
+  bottom: 14px;
+  left: 14px;
+  z-index: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #6b4423;
+  color: #fff;
+  border: 2px solid #fff;
+  border-radius: 999px;
+  padding: 7px 14px;
+  font-family: 'Fredoka', 'Nunito', ui-rounded, system-ui, sans-serif;
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+  box-shadow: 0 4px 12px rgba(10, 35, 75, 0.35);
+  transition: background-color 0.15s ease, transform 0.1s ease;
+}
+
+.map-toggle-btn:active {
+  transform: translateY(1px);
+}
+
+.map-toggle-btn.is-off {
+  background: rgba(30, 41, 59, 0.85);
+}
+
+.diarrhea-splatter-pin {
+  background: transparent;
+  border: none;
+  font-size: 16px;
+  line-height: 20px;
+  text-align: center;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.45));
+  pointer-events: none;
+}
+
 .telemetry-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));

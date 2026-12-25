@@ -5,6 +5,10 @@ export class SantaMap {
     this.map = null;
     this.sleighMarker = null;
     this.trailLine = null;
+    this.diarrheaGlowLine = null;
+    this.diarrheaTrailLine = null;
+    this.diarrheaMarkersLayer = null;
+    this._lastSplatterKey = '';
     this.fallbackCanvas = null;
     this.useFallback = false;
     this._hasCentered = false;
@@ -56,6 +60,24 @@ export class SantaMap {
         opacity: 0.9
       }).addTo(this.map);
 
+      this.diarrheaGlowLine = window.L.polyline([], {
+        color: '#8b5a2b',
+        weight: 14,
+        dashArray: '2 16',
+        lineCap: 'round',
+        opacity: 0.3
+      }).addTo(this.map);
+
+      this.diarrheaTrailLine = window.L.polyline([], {
+        color: '#6b4423',
+        weight: 6,
+        dashArray: '3 9 10 6',
+        lineCap: 'round',
+        opacity: 0.95
+      }).addTo(this.map);
+
+      this.diarrheaMarkersLayer = window.L.layerGroup().addTo(this.map);
+
       (stops || []).forEach((stop) => {
         window.L.circleMarker([stop.lat, stop.lng], {
           radius: 4,
@@ -91,16 +113,59 @@ export class SantaMap {
     this._stops = stops || [];
   }
 
-  update(lat, lng, trailCoords) {
+  update(lat, lng, trailCoords, options = {}) {
+    const {
+      preLondonCoords = trailCoords,
+      postLondonCoords = [],
+      diarrheaEnabled = false
+    } = options;
+
     if (this.useFallback && this.fallbackCanvas) {
-      this._drawFallback(lat, lng, trailCoords);
+      this._drawFallback(lat, lng, trailCoords, {
+        preLondonCoords,
+        postLondonCoords,
+        diarrheaEnabled
+      });
       return;
     }
     if (!this.map || !this.sleighMarker) return;
     this.sleighMarker.setLatLng([lat, lng]);
-    if (this.trailLine && trailCoords.length > 0) {
-      this.trailLine.setLatLngs(trailCoords);
+
+    const showDiarrhea = diarrheaEnabled && postLondonCoords.length > 1;
+    if (this.trailLine) {
+      const normalCoords = showDiarrhea ? preLondonCoords : trailCoords;
+      this.trailLine.setLatLngs(normalCoords.length > 0 ? normalCoords : []);
     }
+
+    if (this.diarrheaGlowLine && this.diarrheaTrailLine) {
+      const dCoords = showDiarrhea ? postLondonCoords : [];
+      this.diarrheaGlowLine.setLatLngs(dCoords);
+      this.diarrheaTrailLine.setLatLngs(dCoords);
+    }
+
+    if (this.diarrheaMarkersLayer) {
+      // Only rebuild 💩 markers when the visited post-London stops or toggle state change
+      const visitedPostStops = showDiarrhea ? postLondonCoords.slice(1, -1) : [];
+      const splatterKey = showDiarrhea ? `on:${visitedPostStops.length}` : 'off';
+      if (splatterKey !== this._lastSplatterKey) {
+        this._lastSplatterKey = splatterKey;
+        this.diarrheaMarkersLayer.clearLayers();
+        if (showDiarrhea) {
+          visitedPostStops.forEach(([sLat, sLng]) => {
+            const icon = window.L.divIcon({
+              className: 'diarrhea-splatter-pin',
+              html: '💩',
+              iconSize: [20, 20],
+              iconAnchor: [10, 10]
+            });
+            window.L.marker([sLat, sLng], { icon, interactive: false, zIndexOffset: 200 }).addTo(
+              this.diarrheaMarkersLayer
+            );
+          });
+        }
+      }
+    }
+
     if (!this._hasCentered) {
       this._hasCentered = true;
       this.map.setView([lat, lng], 3, { animate: false });
@@ -108,7 +173,12 @@ export class SantaMap {
     }
   }
 
-  _drawFallback(lat, lng, trailCoords) {
+  _drawFallback(lat, lng, trailCoords, options = {}) {
+    const {
+      preLondonCoords = trailCoords,
+      postLondonCoords = [],
+      diarrheaEnabled = false
+    } = options;
     const ctx = this.fallbackCanvas.getContext('2d');
     const w = this.fallbackCanvas.width;
     const h = this.fallbackCanvas.height;
@@ -135,18 +205,55 @@ export class SantaMap {
       ((90 - pLat) / 180) * h
     ];
 
-    if (trailCoords.length > 1) {
+    const showDiarrhea = diarrheaEnabled && postLondonCoords.length > 1;
+    const normalCoords = showDiarrhea ? preLondonCoords : trailCoords;
+
+    if (normalCoords.length > 1) {
       ctx.strokeStyle = '#ffd97d';
       ctx.lineWidth = 2.5;
       ctx.setLineDash([6, 6]);
       ctx.beginPath();
-      trailCoords.forEach(([tLat, tLng], idx) => {
+      normalCoords.forEach(([tLat, tLng], idx) => {
         const [px, py] = project(tLat, tLng);
         if (idx === 0) ctx.moveTo(px, py);
         else ctx.lineTo(px, py);
       });
       ctx.stroke();
       ctx.setLineDash([]);
+    }
+
+    if (showDiarrhea) {
+      ctx.strokeStyle = 'rgba(139, 90, 43, 0.35)';
+      ctx.lineWidth = 10;
+      ctx.lineCap = 'round';
+      ctx.setLineDash([2, 12]);
+      ctx.beginPath();
+      postLondonCoords.forEach(([tLat, tLng], idx) => {
+        const [px, py] = project(tLat, tLng);
+        if (idx === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      });
+      ctx.stroke();
+
+      ctx.strokeStyle = '#7c4d25';
+      ctx.lineWidth = 4.5;
+      ctx.setLineDash([4, 8, 10, 5]);
+      ctx.beginPath();
+      postLondonCoords.forEach(([tLat, tLng], idx) => {
+        const [px, py] = project(tLat, tLng);
+        if (idx === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      });
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.font = '12px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      postLondonCoords.slice(1, -1).forEach(([tLat, tLng]) => {
+        const [px, py] = project(tLat, tLng);
+        ctx.fillText('💩', px, py);
+      });
     }
 
     (this._stops || []).forEach((stop) => {
@@ -184,6 +291,9 @@ export function computeSantaState(route, nowMs, savedProgress) {
       nextStop: { city: 'Kiritimati', country: 'Kiribati' },
       presentsDelivered: 0,
       trailCoords: [[89.9, 0]],
+      preLondonCoords: [[89.9, 0]],
+      postLondonCoords: [],
+      hasVisitedLondon: false,
       visitedStops: []
     };
   }
@@ -216,6 +326,15 @@ export function computeSantaState(route, nowMs, savedProgress) {
   const trailCoords = visitedStops.map((s) => [s.lat, s.lng]);
   trailCoords.push([lat, lng]);
 
+  const londonIdx = stops.findIndex((s) => s.id === 'london');
+  const hasVisitedLondon = londonIdx !== -1 && prevIdx >= londonIdx;
+  const preLondonCoords = hasVisitedLondon
+    ? stops.slice(0, londonIdx + 1).map((s) => [s.lat, s.lng])
+    : trailCoords;
+  const postLondonCoords = hasVisitedLondon
+    ? [...stops.slice(londonIdx, prevIdx + 1).map((s) => [s.lat, s.lng]), [lat, lng]]
+    : [];
+
   return {
     lat,
     lng,
@@ -223,6 +342,9 @@ export function computeSantaState(route, nowMs, savedProgress) {
     nextStop,
     presentsDelivered,
     trailCoords,
+    preLondonCoords,
+    postLondonCoords,
+    hasVisitedLondon,
     visitedStops
   };
 }

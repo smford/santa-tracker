@@ -75,7 +75,11 @@ function updateTelemetry() {
   document.getElementById('utc-clock').textContent = utcStr;
 
   const info = computeSantaState(routeData, nowMs, state.routeProgress);
-  santaMap.update(info.lat, info.lng, info.trailCoords);
+  santaMap.update(info.lat, info.lng, info.trailCoords, {
+    preLondonCoords: info.preLondonCoords,
+    postLondonCoords: info.postLondonCoords,
+    diarrheaEnabled: state.diarrheaTrail
+  });
 
   document.getElementById('tel-location').textContent = `${info.currentStop.city}, ${info.currentStop.country}`;
   document.getElementById('tel-next').textContent = `${info.nextStop.city}, ${info.nextStop.country}`;
@@ -664,6 +668,25 @@ async function bootstrap() {
     syncMuteUI();
     if (!state.muted) unlockAudio();
   });
+
+  // Diarrhea trail toggle
+  const diarrheaBtn = document.getElementById('diarrhea-toggle');
+  const syncDiarrheaUI = () => {
+    if (!diarrheaBtn) return;
+    const on = Boolean(state.diarrheaTrail);
+    diarrheaBtn.textContent = on ? '💩 Diarrhea Trail: ON' : '💩 Diarrhea Trail: OFF';
+    diarrheaBtn.setAttribute('aria-pressed', String(on));
+    diarrheaBtn.classList.toggle('is-off', !on);
+  };
+  syncDiarrheaUI();
+  if (diarrheaBtn) {
+    diarrheaBtn.addEventListener('click', () => {
+      state.diarrheaTrail = !state.diarrheaTrail;
+      saveState(state);
+      syncDiarrheaUI();
+      updateTelemetry();
+    });
+  }
 
   // Tabs
   document.querySelectorAll('.tab-btn').forEach((btn) => {
