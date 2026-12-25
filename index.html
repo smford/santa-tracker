@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
-  <link rel="stylesheet" href="./styles.css?v=24">
+  <link rel="stylesheet" href="./styles.css?v=25">
 </head>
 <body>
   <canvas id="snow-canvas" aria-hidden="true"></canvas>
@@ -283,6 +283,7 @@
               Import JSON
               <input type="file" id="input-import-json" accept="application/json" hidden>
             </label>
+            <button id="btn-force-update" class="accent-btn" type="button">🔄 Force Update App</button>
             <button id="btn-reset-app" class="danger-btn" type="button">Reset App State</button>
           </div>
           <div id="qr-panel" class="qr-panel hidden">

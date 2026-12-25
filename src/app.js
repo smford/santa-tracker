@@ -622,6 +622,27 @@ function initAdmin() {
     }
   });
 
+  document.getElementById('btn-force-update').addEventListener('click', async (e) => {
+    const btn = e.currentTarget;
+    btn.disabled = true;
+    btn.textContent = '⏳ Updating…';
+    try {
+      if ('caches' in window) {
+        const keys = await caches.keys();
+        await Promise.all(keys.map((k) => caches.delete(k)));
+      }
+      if ('serviceWorker' in navigator) {
+        const regs = await navigator.serviceWorker.getRegistrations();
+        await Promise.all(regs.map((r) => r.unregister()));
+      }
+    } catch {
+      // Proceed with cache-busted reload even if SW/cache APIs partially fail
+    }
+    const url = new URL(window.location.href);
+    url.searchParams.set('v', String(Date.now()));
+    window.location.replace(url.toString());
+  });
+
   document.getElementById('btn-reset-app').addEventListener('click', () => {
     if (confirm('Reset all profiles, PIN, and scores?')) {
       state = resetState();
